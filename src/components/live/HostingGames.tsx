@@ -55,11 +55,17 @@ export function HostingGames() {
   };
 
   return (
-    <section className="mb-8 border-s-4 border-koc bg-koc-mist p-4" data-testid="hosting">
-      <h2 className="font-display text-2xl text-koc">{t("hostingTitle", lang)}</h2>
+    <section className="card mb-8 p-5 ring-2 ring-koc-bright/40" data-testid="hosting">
+      <h2 className="flex items-center gap-2 font-display text-xl font-bold text-koc-navy">
+        <span className="relative flex size-3">
+          <span className="absolute inline-flex size-full animate-ping rounded-full bg-ok opacity-60" />
+          <span className="relative inline-flex size-3 rounded-full bg-ok" />
+        </span>
+        {t("hostingTitle", lang)}
+      </h2>
       <ul className="mt-3 grid gap-2">
         {games.map((h) => (
-          <li key={h.pin} className="flex flex-wrap items-center gap-3 bg-white p-3">
+          <li key={h.pin} className="flex flex-wrap items-center gap-3 rounded-2xl bg-koc-mist p-3 ps-4">
             <div className="flex-1">
               <p className="font-bold text-koc-dark">{getQuiz(h.game.quizId)?.name[lang] ?? h.game.quizId}</p>
               <p className="text-sm text-muted">
@@ -70,13 +76,13 @@ export function HostingGames() {
                 · {h.game.playerCount} {t("playersN", lang)}
               </p>
             </div>
-            <Link href={`/host/game/${h.pin}`} className="bg-koc px-4 py-2 text-sm font-bold text-white hover:bg-koc-dark">
+            <Link href={`/host/game/${h.pin}`} className="btn-primary px-4 py-2 text-sm">
               {t("resume", lang)}
             </Link>
             <button
               type="button"
               onClick={() => end(h)}
-              className="border border-bad px-4 py-2 text-sm font-bold text-bad hover:bg-bad hover:text-white"
+              className="btn-danger px-4 py-2 text-sm"
             >
               {t("endGame", lang)}
             </button>

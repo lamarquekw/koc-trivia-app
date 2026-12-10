@@ -30,9 +30,12 @@ export function JoinForm() {
   };
 
   return (
-    <form onSubmit={submit} className="mx-auto mt-10 max-w-sm bg-koc p-6 text-white shadow-lg">
-      <h1 className="text-center font-display text-3xl">{t("joinGame", lang)}</h1>
-      <label className="mt-6 block text-sm" htmlFor="pin">
+    <form onSubmit={submit} className="card mx-auto mt-10 max-w-sm animate-rise p-7">
+      <p className="text-center text-5xl" aria-hidden>
+        📱
+      </p>
+      <h1 className="mt-2 text-center font-display text-3xl font-bold text-koc-navy">{t("joinGame", lang)}</h1>
+      <label className="mt-6 block text-sm font-medium text-muted" htmlFor="pin">
         {t("pinLabel", lang)}
       </label>
       <input
@@ -42,13 +45,13 @@ export function JoinForm() {
         dir="ltr"
         value={pin}
         onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
-        className="mt-1 w-full bg-white px-3 py-3 text-center text-3xl font-bold tracking-[0.3em] text-ink outline-none"
+        className="field mt-1.5 bg-koc-mist text-center text-3xl font-bold tracking-[0.3em] text-koc-navy"
         placeholder="000000"
         autoFocus={pin.length !== 6}
         required
         pattern="\d{6}"
       />
-      <label className="mt-4 block text-sm" htmlFor="name">
+      <label className="mt-4 block text-sm font-medium text-muted" htmlFor="name">
         {t("nickname", lang)}
       </label>
       <input
@@ -59,18 +62,18 @@ export function JoinForm() {
         // Arrived by scanning the QR code: PIN is filled in, go straight to the name.
         autoFocus={pin.length === 6}
         onChange={(e) => setName(e.target.value)}
-        className="mt-1 w-full bg-white px-3 py-3 text-lg text-ink outline-none"
+        className="field mt-1.5 bg-koc-mist text-lg"
         required
         minLength={2}
       />
       <button
         type="submit"
         disabled={busy || pin.length !== 6 || name.trim().length < 2}
-        className="mt-6 w-full bg-koc-dark py-3 text-lg font-bold hover:bg-[#033f6d] disabled:opacity-50"
+        className="btn-primary mt-6 w-full py-3.5 text-lg"
       >
         {t("enter", lang)}
       </button>
-      {error && <p className="mt-3 bg-white px-3 py-2 text-sm text-bad">{error}</p>}
+      {error && <p className="mt-3 rounded-2xl bg-bad-bg px-4 py-2.5 text-sm text-bad">{error}</p>}
     </form>
   );
 }

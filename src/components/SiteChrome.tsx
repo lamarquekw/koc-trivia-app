@@ -21,35 +21,35 @@ export function DocumentLang() {
 export function SiteHeader() {
   const lang = useLang();
   return (
-    <header className="border-b border-koc-line bg-white">
-      <div className="mx-auto flex max-w-6xl items-start justify-between gap-4 px-4">
-        <Link href="/" className="flex items-center gap-3 py-2" aria-label={t("home", lang)}>
-          <span className="block bg-koc p-1.5">
-            <Image src={LOGO} alt="Kuwait Oil Company" width={64} height={64} unoptimized priority />
+    <header className="sticky top-0 z-30 border-b border-koc-line/70 bg-white/80 backdrop-blur-lg">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5">
+        <Link href="/" className="flex items-center gap-3" aria-label={t("home", lang)}>
+          <span className="block rounded-2xl bg-gradient-to-br from-koc-bright to-koc p-1.5 shadow-soft">
+            <Image src={LOGO} alt="Kuwait Oil Company" width={40} height={40} unoptimized priority />
           </span>
-          <span className="hidden font-display text-xl font-semibold text-koc sm:block">
+          <span className="hidden font-display text-lg font-bold leading-tight whitespace-nowrap text-koc-navy min-[440px]:block">
             {t("appTitle", lang)}
           </span>
         </Link>
 
-        <nav className="mt-2 flex items-center gap-2">
+        <nav className="flex items-center gap-1.5 text-sm">
+          <Link href="/#live" className="hidden rounded-full px-3 py-2 font-medium text-ink hover:bg-koc-mist sm:block">
+            {t("liveTitle", lang)}
+          </Link>
+          <Link href="/#questions" className="hidden rounded-full px-3 py-2 font-medium text-ink hover:bg-koc-mist sm:block">
+            {t("practice", lang)}
+          </Link>
           <button
             type="button"
             onClick={() => setLang(lang === "en" ? "ar" : "en")}
-            className="px-2 py-1 text-sm text-koc hover:underline"
+            className="rounded-full px-3 py-2 font-semibold whitespace-nowrap text-koc ring-1 ring-koc-line hover:bg-koc-mist"
             lang={lang === "en" ? "ar" : "en"}
           >
             {t("switchLang", lang)}
           </button>
-          <div className="flex items-center rounded-b-md bg-koc text-sm text-white">
-            <Link href="/" className="px-3 py-1.5 hover:bg-koc-dark">
-              {t("home", lang)}
-            </Link>
-            <span className="h-4 w-px bg-white/60" aria-hidden />
-            <Link href="/#questions" className="px-3 py-1.5 hover:bg-koc-dark">
-              {t("questions", lang)}
-            </Link>
-          </div>
+          <Link href="/join" className="btn-primary px-4 py-2 text-sm whitespace-nowrap">
+            {t("joinGame", lang)}
+          </Link>
         </nav>
       </div>
     </header>
@@ -59,15 +59,10 @@ export function SiteHeader() {
 export function SiteFooter() {
   const lang = useLang();
   return (
-    <footer className="mt-12">
-      <div className="mx-auto max-w-6xl border-t border-koc/40 px-4 py-6">
-        <p className="max-w-2xl text-sm leading-6 text-ink">{t("footerNote", lang)}</p>
-      </div>
-      <div className="bg-koc text-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
-          <span className="font-display tracking-wide">{t("appTitle", lang)}</span>
-          <span>© {t("copyright", lang)}</span>
-        </div>
+    <footer className="mt-16 border-t border-koc-line bg-white">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm text-muted">
+        <p className="max-w-2xl leading-6">{t("footerNote", lang)}</p>
+        <p>© {t("copyright", lang)}</p>
       </div>
     </footer>
   );

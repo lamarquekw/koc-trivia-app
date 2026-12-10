@@ -24,7 +24,7 @@ export function JoinQr({ url, label }: { url: string; label: string }) {
       aria-label={label}
       data-testid="join-qr"
       data-url={url}
-      className="mx-auto size-56 bg-white p-2 [&_svg]:size-full"
+      className="mx-auto size-56 rounded-3xl bg-white p-3 shadow-lg [&_svg]:size-full"
       // The SVG is generated locally by the qrcode library from our own URL.
       dangerouslySetInnerHTML={svg ? { __html: svg } : undefined}
     />

@@ -7,13 +7,8 @@ import { categories, getCategory, questions, type CategoryId } from "@/lib/quest
 import { difficultyLabel, t, typeLabel } from "@/lib/i18n";
 import { startSession, useLang, useResults } from "@/lib/store";
 import { MIN_QUESTIONS } from "@/lib/quizzes";
+import { categoryStyle, difficultyStyle } from "@/lib/category-style";
 import { ScoreTracker } from "./ScoreTracker";
-
-const difficultyStyle = {
-  medium: "bg-[#fff4e0] text-[#8a5300]",
-  hard: "bg-bad-bg text-bad",
-  expert: "bg-[#5b0f14] text-white",
-} as const;
 
 export function QuestionList({ before }: { before?: React.ReactNode }) {
   const lang = useLang();
@@ -49,22 +44,27 @@ export function QuestionList({ before }: { before?: React.ReactNode }) {
 
   return (
     <>
-      {/* Blue band, like the "Kuwait Oil Company" section on kockw.com */}
-      <section className="bg-koc text-white">
-        <div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 md:grid-cols-[1fr_340px] md:items-center">
-          <div>
-            <h1 className="font-display text-3xl font-light sm:text-4xl">{t("appTitle", lang)}</h1>
-            <p className="mt-3 max-w-xl leading-7 text-white/90">{t("appTagline", lang)}</p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/#live" className="bg-white px-5 py-2.5 font-bold text-koc hover:bg-koc-mist">
-                {t("hostGame", lang)}
+      {/* Hero */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-koc-navy via-koc to-koc-bright text-white">
+        <div aria-hidden className="pointer-events-none absolute -top-24 -end-24 size-80 rounded-full bg-white/10 blur-2xl" />
+        <div aria-hidden className="pointer-events-none absolute -bottom-32 start-1/3 size-96 rounded-full bg-[#20c4ae]/20 blur-3xl" />
+        <div className="relative mx-auto grid max-w-6xl gap-8 px-4 py-12 md:grid-cols-[1fr_340px] md:items-center md:py-16">
+          <div className="animate-rise">
+            <p className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-sm font-medium backdrop-blur">
+              <span aria-hidden>🎯</span> {questions.length} {t("questionsCount", lang)} · 4 {t("subjects", lang)}
+            </p>
+            <h1 className="mt-4 font-display text-4xl font-bold leading-tight sm:text-5xl">{t("appTitle", lang)}</h1>
+            <p className="mt-3 max-w-xl text-lg leading-8 text-white/85">{t("appTagline", lang)}</p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link href="/#live" className="btn-white px-6 py-3 text-base">
+                <span aria-hidden>🎮</span> {t("hostGame", lang)}
               </Link>
-              <Link href="/join" className="border-2 border-white px-5 py-2 font-bold text-white hover:bg-white/10">
-                {t("joinGame", lang)}
+              <Link href="/join" className="btn bg-white/15 px-6 py-3 text-base text-white ring-1 ring-white/40 backdrop-blur hover:bg-white/25">
+                <span aria-hidden>📱</span> {t("joinGame", lang)}
               </Link>
             </div>
           </div>
-          <div className="text-ink">
+          <div className="animate-rise text-ink [animation-delay:120ms]">
             <ScoreTracker />
           </div>
         </div>
@@ -72,32 +72,32 @@ export function QuestionList({ before }: { before?: React.ReactNode }) {
 
       {before}
 
-      <div id="questions" className="mx-auto max-w-6xl scroll-mt-4 px-4 pt-12">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 className="font-display text-3xl font-semibold text-koc-bright">{t("practice", lang)}</h2>
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="text-sm text-muted tabular-nums">
+      <div id="questions" className="mx-auto max-w-6xl scroll-mt-20 px-4 pt-14">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 className="font-display text-3xl font-bold text-koc-navy">{t("practice", lang)}</h2>
+            <p className="mt-1 text-muted tabular-nums">
               {left} {t("remaining", lang)}
-            </span>
-            <button
-              type="button"
-              onClick={() => {
-                const s = startSession(questions.map((q) => q.id), MIN_QUESTIONS);
-                router.push(`/questions/${s.ids[0]}`);
-              }}
-              className="bg-koc px-5 py-2.5 font-bold text-white hover:bg-koc-dark"
-            >
-              {t("startSession", lang)}
-            </button>
+            </p>
           </div>
+          <button
+            type="button"
+            onClick={() => {
+              const s = startSession(questions.map((q) => q.id), MIN_QUESTIONS);
+              router.push(`/questions/${s.ids[0]}`);
+            }}
+            className="btn-primary px-6 py-3"
+          >
+            <span aria-hidden>▶</span> {t("startSession", lang)}
+          </button>
         </div>
 
-        <div className="mt-5">
+        <div className="mt-6">
           <label className="sr-only" htmlFor="search">
             {t("search", lang)}
           </label>
-          <div className="flex border border-koc-line focus-within:border-koc">
-            <span className="flex items-center bg-koc px-3 text-white" aria-hidden>
+          <div className="relative">
+            <span className="pointer-events-none absolute inset-y-0 start-4 flex items-center text-muted" aria-hidden>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                 <circle cx="11" cy="11" r="7" />
                 <path d="m20 20-3.5-3.5" />
@@ -109,12 +109,12 @@ export function QuestionList({ before }: { before?: React.ReactNode }) {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t("search", lang)}
-              className="w-full px-3 py-2.5 outline-none"
+              className="field ps-11 shadow-soft"
             />
           </div>
         </div>
 
-        <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Categories">
+        <div className="mt-4 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Categories">
           {[{ id: "all" as const, name: { en: t("all", "en"), ar: t("all", "ar") } }, ...categories].map((c) => {
             const active = cat === c.id;
             return (
@@ -123,10 +123,11 @@ export function QuestionList({ before }: { before?: React.ReactNode }) {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setCat(c.id)}
-                className={`border px-3 py-1.5 text-sm transition-colors ${
-                  active ? "border-koc bg-koc text-white" : "border-koc-line bg-white text-koc hover:border-koc"
+                className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition ${
+                  active ? "bg-koc-navy text-white shadow-soft" : "bg-white text-ink ring-1 ring-koc-line hover:ring-koc"
                 }`}
               >
+                {c.id !== "all" && <span aria-hidden className="me-1">{categoryStyle[c.id].icon}</span>}
                 {c.name[lang]}
               </button>
             );
@@ -138,33 +139,43 @@ export function QuestionList({ before }: { before?: React.ReactNode }) {
         </p>
 
         {filtered.length === 0 ? (
-          <p className="mt-8 bg-koc-mist p-6 text-center text-muted">{t("noResults", lang)}</p>
+          <p className="card mt-6 p-10 text-center text-muted">🔍 {t("noResults", lang)}</p>
         ) : (
-          <ul className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.map((q) => {
               const r = results[q.id];
+              const cs = categoryStyle[q.category];
               return (
                 <li key={q.id}>
                   <Link
                     href={`/questions/${q.id}`}
-                    className="group flex h-full flex-col border-t-4 border-koc bg-white shadow-[0_1px_4px_rgba(0,0,0,0.12)] transition-shadow hover:shadow-[0_4px_14px_rgba(0,96,169,0.25)]"
+                    className="card group flex h-full flex-col p-5 transition duration-200 hover:-translate-y-1 hover:shadow-lift"
                   >
-                    <div className="flex flex-1 flex-col p-4">
-                      <p className="text-xs font-bold uppercase tracking-wide text-muted">
-                        {getCategory(q.category).name[lang]}
-                      </p>
-                      <h3 className="mt-2 flex-1 leading-6 text-koc group-hover:underline">{q.question[lang]}</h3>
-                      <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
-                        <span className={`px-2 py-0.5 ${difficultyStyle[q.difficulty]}`}>
-                          {difficultyLabel[q.difficulty][lang]}
+                    <div className="flex items-center gap-2">
+                      <span className={`flex size-9 items-center justify-center rounded-xl text-lg ${cs.tint}`} aria-hidden>
+                        {cs.icon}
+                      </span>
+                      <p className={`text-xs font-semibold ${cs.text}`}>{getCategory(q.category).name[lang]}</p>
+                      {r && (
+                        <span
+                          className={`ms-auto flex size-7 items-center justify-center rounded-full text-sm font-bold ${
+                            r.correct ? "bg-ok-bg text-ok" : "bg-bad-bg text-bad"
+                          }`}
+                          title={r.correct ? t("correct", lang) : t("incorrect", lang)}
+                        >
+                          {r.correct ? "✓" : "✗"}
                         </span>
-                        <span className="bg-koc-mist px-2 py-0.5 text-ink">{typeLabel[q.type][lang]}</span>
-                        {r && (
-                          <span className={`ms-auto font-bold ${r.correct ? "text-ok" : "text-bad"}`}>
-                            {r.correct ? "✓ " + t("correct", lang) : "✗ " + t("incorrect", lang)}
-                          </span>
-                        )}
-                      </div>
+                      )}
+                    </div>
+                    <h3 className="mt-3 flex-1 font-medium leading-7 text-ink group-hover:text-koc">{q.question[lang]}</h3>
+                    <div className="mt-4 flex flex-wrap items-center gap-2">
+                      <span className={`chip ${difficultyStyle[q.difficulty]}`}>
+                        {difficultyLabel[q.difficulty][lang]}
+                      </span>
+                      <span className="chip bg-koc-mist text-muted">{typeLabel[q.type][lang]}</span>
+                      <span className="ms-auto text-koc opacity-0 transition group-hover:opacity-100" aria-hidden>
+                        <span className="inline-block rtl:rotate-180">→</span>
+                      </span>
                     </div>
                   </Link>
                 </li>

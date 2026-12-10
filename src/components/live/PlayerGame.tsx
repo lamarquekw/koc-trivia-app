@@ -23,7 +23,7 @@ export function PlayerGame({ pin }: { pin: string }) {
     return (
       <Shell>
         <p className="text-muted">{t("notInGame", lang)}</p>
-        <Link href={`/join?pin=${pin}`} className="mt-4 inline-block bg-koc px-5 py-2.5 text-white">
+        <Link href={`/join?pin=${pin}`} className="btn-primary mt-4">
           {t("joinGame", lang)}
         </Link>
       </Shell>
@@ -50,33 +50,41 @@ export function PlayerGame({ pin }: { pin: string }) {
 
   return (
     <div className="mx-auto flex min-h-[70vh] max-w-xl flex-col px-4 py-4">
-      <div className="flex items-center justify-between border-b border-koc-line pb-2 text-sm">
-        <span className="font-bold text-koc-dark">{you.name}</span>
+      <div className="card flex items-center justify-between gap-2 px-4 py-2.5 text-sm">
+        <span className="flex items-center gap-2 font-bold text-koc-navy">
+          <span className="flex size-8 items-center justify-center rounded-full bg-gradient-to-br from-koc-bright to-koc text-white">
+            {you.name.slice(0, 1).toUpperCase()}
+          </span>
+          {you.name}
+        </span>
         {game.phase !== "lobby" && game.phase !== "finished" && (
-          <span className="text-muted tabular-nums">
+          <span className="font-medium text-muted tabular-nums">
             {game.qIndex + 1} / {game.total}
           </span>
         )}
-        <span className="bg-koc px-2 py-0.5 text-white tabular-nums">{you.score}</span>
+        <span className="rounded-full bg-sun px-3 py-1 font-bold text-koc-navy tabular-nums">⭐ {you.score}</span>
       </div>
       {error && <p className="mt-2 text-sm text-bad">{t("connection", lang)}</p>}
 
       {game.phase === "lobby" && (
         <Center>
-          <p className="font-display text-3xl text-koc">{t("youreIn", lang)}</p>
-          <p className="mt-2 text-lg">{you.name}</p>
-          <p className="mt-6 animate-pulse text-muted">{t("waitHost", lang)}</p>
-          <p className="mt-6 max-w-sm bg-[#fff4e0] p-3 text-sm leading-6">⚡ {t("speedRule", lang)}</p>
+          <p className="animate-pop text-6xl" aria-hidden>
+            🎉
+          </p>
+          <p className="mt-3 font-display text-3xl font-bold text-koc-navy">{t("youreIn", lang)}</p>
+          <p className="mt-1 text-lg font-medium text-koc">{you.name}</p>
+          <p className="mt-6 animate-pulse text-muted">⏳ {t("waitHost", lang)}</p>
+          <p className="mt-6 max-w-sm rounded-2xl bg-sun-bg p-4 text-sm leading-6 text-ink">⚡ {t("speedRule", lang)}</p>
         </Center>
       )}
 
       {game.phase === "question" && q && !answered && (
         <div className="mt-4 flex flex-1 flex-col">
-          <div className="flex items-center gap-4">
+          <div className="card flex items-center gap-4 p-4">
             <Timer seconds={seconds} total={game.timeLimitMs / 1000} />
             <div className="flex-1">
               <DifficultyBadge difficulty={q.difficulty} lang={lang} />
-              <h1 className="mt-1 font-display text-xl leading-snug text-koc">{q.question[lang]}</h1>
+              <h1 className="mt-1.5 font-display text-lg font-semibold leading-snug text-koc-navy">{q.question[lang]}</h1>
             </div>
           </div>
           <div className="mt-4 grid flex-1 grid-cols-1 gap-3">
@@ -86,7 +94,7 @@ export function PlayerGame({ pin }: { pin: string }) {
                 type="button"
                 onClick={() => choose(i)}
                 disabled={seconds === 0}
-                className={`flex min-h-16 items-center gap-3 px-4 py-3 text-start text-lg text-white active:scale-[0.98] disabled:opacity-50 ${TILE[i].bg}`}
+                className={`flex min-h-16 items-center gap-3 rounded-2xl px-4 py-3 text-start text-lg font-medium text-white transition active:scale-[0.96] disabled:opacity-50 ${TILE[i].bg}`}
               >
                 <Letter i={i} />
                 <span className="flex-1">{o[lang]}</span>
@@ -99,12 +107,12 @@ export function PlayerGame({ pin }: { pin: string }) {
       {game.phase === "question" && q && answered && (
         <Center>
           {lockedChoice !== null && (
-            <div className={`flex items-center gap-3 px-5 py-3 text-xl text-white ${TILE[lockedChoice].bg}`}>
+            <div className={`flex animate-pop items-center gap-3 rounded-2xl px-5 py-3 text-xl font-medium text-white ${TILE[lockedChoice].bg}`}>
               <Letter i={lockedChoice} />
               {options[lockedChoice][lang]}
             </div>
           )}
-          <p className="mt-6 font-display text-2xl text-koc">{t("lockedIn", lang)}</p>
+          <p className="mt-6 font-display text-2xl font-bold text-koc-navy">🔒 {t("lockedIn", lang)}</p>
           <p className="mt-2 animate-pulse text-muted">{t("waitOthers", lang)}</p>
           {sendError && <p className="mt-3 text-bad">{sendError}</p>}
         </Center>
@@ -113,9 +121,9 @@ export function PlayerGame({ pin }: { pin: string }) {
       {game.phase === "reveal" && q && (
         <Center>
           {you.last ? (
-            <div className={`w-full p-6 text-center ${you.last.correct ? "bg-ok-bg text-ok" : "bg-bad-bg text-bad"}`}>
-              <p className="text-5xl">{you.last.correct ? "✓" : "✗"}</p>
-              <p className="mt-2 font-display text-2xl">
+            <div className={`w-full animate-pop rounded-3xl p-6 text-center ${you.last.correct ? "bg-ok-bg text-ok" : "bg-bad-bg text-bad"}`}>
+              <p className="text-6xl" aria-hidden>{you.last.correct ? "🎉" : "😅"}</p>
+              <p className="mt-2 font-display text-2xl font-bold">
                 {you.last.correct ? t("wellDone", lang) : t("notQuite", lang)}
               </p>
               <p className="mt-1 text-lg font-bold tabular-nums">
@@ -127,14 +135,15 @@ export function PlayerGame({ pin }: { pin: string }) {
                 </p>
               )}
               {you.last.bonus > 0 && (
-                <p className="mt-2 inline-block bg-[#fff4e0] px-3 py-1 font-bold text-[#8a5300]">
+                <p className="mt-3 inline-block rounded-full bg-sun px-4 py-1.5 font-bold text-koc-navy">
                   ⚡ {t("speedBonus", lang)} +{you.last.bonus}
                 </p>
               )}
             </div>
           ) : (
-            <div className="w-full bg-koc-mist p-6 text-center">
-              <p className="font-display text-2xl text-muted">{t("timeUp", lang)}</p>
+            <div className="w-full animate-pop rounded-3xl bg-koc-mist p-6 text-center">
+              <p className="text-6xl" aria-hidden>⏰</p>
+              <p className="mt-2 font-display text-2xl font-bold text-muted">{t("timeUp", lang)}</p>
             </div>
           )}
           {!you.last?.correct && game.answer !== null && (
@@ -142,7 +151,7 @@ export function PlayerGame({ pin }: { pin: string }) {
               {t("correctAnswer", lang)}: <b>{options[game.answer][lang]}</b>
             </p>
           )}
-          <p className="mt-6 text-lg">
+          <p className="card mt-6 px-5 py-3 text-lg">
             {t("place", lang)} <b className="text-koc-dark">{you.rank}</b> / {game.playerCount} ·{" "}
             {t("total", lang)} <b className="tabular-nums">{you.score}</b>
           </p>
@@ -151,13 +160,14 @@ export function PlayerGame({ pin }: { pin: string }) {
 
       {game.phase === "finished" && (
         <Center>
-          <p className="font-display text-3xl text-koc">{t("gameOver", lang)}</p>
+          <p className="text-6xl" aria-hidden>{you.rank === 1 ? "🏆" : you.rank <= 3 ? "🏅" : "👏"}</p>
+          <p className="mt-2 font-display text-3xl font-bold text-koc-navy">{t("gameOver", lang)}</p>
           {game.endedEarly && <p className="mt-2 text-muted">{t("endedEarly", lang)}</p>}
-          <p className="mt-6 text-7xl font-bold text-koc-dark tabular-nums">#{you.rank}</p>
+          <p className="mt-6 animate-pop bg-gradient-to-br from-koc-bright to-koc-navy bg-clip-text text-8xl font-bold text-transparent tabular-nums">#{you.rank}</p>
           <p className="mt-2 text-lg">
             {t("total", lang)}: <b className="tabular-nums">{you.score}</b> {t("points", lang)}
           </p>
-          <Link href="/" className="mt-8 bg-koc px-5 py-2.5 text-white">
+          <Link href="/" className="btn-primary mt-8 px-7 py-3">
             {t("home", lang)}
           </Link>
         </Center>
@@ -171,5 +181,5 @@ function Center({ children }: { children: React.ReactNode }) {
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
-  return <div className="mx-auto max-w-xl px-4 py-12">{children}</div>;
+  return <div className="card mx-auto mt-10 max-w-lg p-8 text-center">{children}</div>;
 }

@@ -50,6 +50,7 @@ const ui = {
   joinGame: { en: "Join a game", ar: "انضم إلى لعبة" },
   practice: { en: "Practice questions", ar: "أسئلة للتدريب" },
   questionsCount: { en: "questions", ar: "سؤال" },
+  subjects: { en: "subjects", ar: "مواضيع" },
   creating: { en: "Creating game…", ar: "جارٍ إنشاء اللعبة…" },
   startHosting: { en: "Create game PIN", ar: "أنشئ رمز اللعبة" },
   gamePin: { en: "Game PIN", ar: "رمز اللعبة" },
