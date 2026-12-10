@@ -1,0 +1,157 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { getQuestion } from "@/lib/questions";
+import { t } from "@/lib/i18n";
+import { useLang } from "@/lib/store";
+import { api, playerKeyFor, useCountdown, useGame, useStored } from "@/lib/live-client";
+import { Letter, TILE, Timer } from "./LiveUI";
+
+export function PlayerGame({ pin }: { pin: string }) {
+  const lang = useLang();
+  const playerId = useStored(playerKeyFor(pin));
+  const { game, error, offset } = useGame(pin, playerId ? { playerId } : null);
+  const seconds = useCountdown(game, offset);
+  // The choice sent for question N, so the screen locks immediately after tapping.
+  const [sent, setSent] = useState<{ q: number; choice: number } | null>(null);
+  const [sendError, setSendError] = useState<string | null>(null);
+
+  if (playerId === undefined) return null;
+  if (playerId === null || (game && !game.you)) {
+    return (
+      <Shell>
+        <p className="text-muted">{t("notInGame", lang)}</p>
+        <Link href={`/join?pin=${pin}`} className="mt-4 inline-block bg-koc px-5 py-2.5 text-white">
+          {t("joinGame", lang)}
+        </Link>
+      </Shell>
+    );
+  }
+  if (!game || !game.you) return <Shell><p className="text-muted">{error ?? t("loading", lang)}</p></Shell>;
+
+  const you = game.you;
+  const q = game.questionId ? getQuestion(game.questionId) : undefined;
+  const lockedChoice = sent?.q === game.qIndex ? sent.choice : null;
+  const answered = you.answered || lockedChoice !== null;
+
+  const choose = async (choice: number) => {
+    setSent({ q: game.qIndex, choice });
+    setSendError(null);
+    try {
+      await api(pin, { playerId }, { action: "answer", choice });
+    } catch (e) {
+      setSendError((e as Error).message);
+    }
+  };
+
+  return (
+    <div className="mx-auto flex min-h-[70vh] max-w-xl flex-col px-4 py-4">
+      <div className="flex items-center justify-between border-b border-koc-line pb-2 text-sm">
+        <span className="font-bold text-koc-dark">{you.name}</span>
+        {game.phase !== "lobby" && game.phase !== "finished" && (
+          <span className="text-muted tabular-nums">
+            {game.qIndex + 1} / {game.total}
+          </span>
+        )}
+        <span className="bg-koc px-2 py-0.5 text-white tabular-nums">{you.score}</span>
+      </div>
+      {error && <p className="mt-2 text-sm text-bad">{t("connection", lang)}</p>}
+
+      {game.phase === "lobby" && (
+        <Center>
+          <p className="font-display text-3xl text-koc">{t("youreIn", lang)}</p>
+          <p className="mt-2 text-lg">{you.name}</p>
+          <p className="mt-6 animate-pulse text-muted">{t("waitHost", lang)}</p>
+        </Center>
+      )}
+
+      {game.phase === "question" && q && !answered && (
+        <div className="mt-4 flex flex-1 flex-col">
+          <div className="flex items-center gap-4">
+            <Timer seconds={seconds} total={game.timeLimitMs / 1000} />
+            <h1 className="flex-1 font-display text-xl leading-snug text-koc">{q.question[lang]}</h1>
+          </div>
+          <div className="mt-4 grid flex-1 grid-cols-1 gap-3">
+            {q.options.map((o, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => choose(i)}
+                disabled={seconds === 0}
+                className={`flex min-h-16 items-center gap-3 px-4 py-3 text-start text-lg text-white active:scale-[0.98] disabled:opacity-50 ${TILE[i].bg}`}
+              >
+                <Letter i={i} />
+                <span className="flex-1">{o[lang]}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {game.phase === "question" && q && answered && (
+        <Center>
+          {lockedChoice !== null && (
+            <div className={`flex items-center gap-3 px-5 py-3 text-xl text-white ${TILE[lockedChoice].bg}`}>
+              <Letter i={lockedChoice} />
+              {q.options[lockedChoice][lang]}
+            </div>
+          )}
+          <p className="mt-6 font-display text-2xl text-koc">{t("lockedIn", lang)}</p>
+          <p className="mt-2 animate-pulse text-muted">{t("waitOthers", lang)}</p>
+          {sendError && <p className="mt-3 text-bad">{sendError}</p>}
+        </Center>
+      )}
+
+      {game.phase === "reveal" && q && (
+        <Center>
+          {you.last ? (
+            <div className={`w-full p-6 text-center ${you.last.correct ? "bg-ok-bg text-ok" : "bg-bad-bg text-bad"}`}>
+              <p className="text-5xl">{you.last.correct ? "✓" : "✗"}</p>
+              <p className="mt-2 font-display text-2xl">
+                {you.last.correct ? t("wellDone", lang) : t("notQuite", lang)}
+              </p>
+              <p className="mt-1 text-lg font-bold tabular-nums">
+                +{you.last.points} {t("points", lang)}
+              </p>
+            </div>
+          ) : (
+            <div className="w-full bg-koc-mist p-6 text-center">
+              <p className="font-display text-2xl text-muted">{t("timeUp", lang)}</p>
+            </div>
+          )}
+          {!you.last?.correct && game.answer !== null && (
+            <p className="mt-4 text-center">
+              {t("correctAnswer", lang)}: <b>{q.options[game.answer][lang]}</b>
+            </p>
+          )}
+          <p className="mt-6 text-lg">
+            {t("place", lang)} <b className="text-koc-dark">{you.rank}</b> / {game.playerCount} ·{" "}
+            {t("total", lang)} <b className="tabular-nums">{you.score}</b>
+          </p>
+        </Center>
+      )}
+
+      {game.phase === "finished" && (
+        <Center>
+          <p className="font-display text-3xl text-koc">{t("gameOver", lang)}</p>
+          <p className="mt-6 text-7xl font-bold text-koc-dark tabular-nums">#{you.rank}</p>
+          <p className="mt-2 text-lg">
+            {t("total", lang)}: <b className="tabular-nums">{you.score}</b> {t("points", lang)}
+          </p>
+          <Link href="/" className="mt-8 bg-koc px-5 py-2.5 text-white">
+            {t("home", lang)}
+          </Link>
+        </Center>
+      )}
+    </div>
+  );
+}
+
+function Center({ children }: { children: React.ReactNode }) {
+  return <div className="flex flex-1 flex-col items-center justify-center py-10 text-center">{children}</div>;
+}
+
+function Shell({ children }: { children: React.ReactNode }) {
+  return <div className="mx-auto max-w-xl px-4 py-12">{children}</div>;
+}

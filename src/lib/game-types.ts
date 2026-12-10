@@ -1,0 +1,36 @@
+// Shapes shared by the live-game API and the host/player screens.
+
+export type Phase = "lobby" | "question" | "reveal" | "finished";
+
+export type RankedPlayer = { id: string; name: string; score: number; rank: number };
+
+export type GameView = {
+  pin: string;
+  quizId: string;
+  phase: Phase;
+  qIndex: number;
+  total: number;
+  questionId: string | null;
+  /** Server clock at response time, so clients can correct for skew. */
+  serverNow: number;
+  questionStartedAt: number;
+  timeLimitMs: number;
+  playerCount: number;
+  answeredCount: number;
+  /** Lobby: everyone who joined. Reveal/finished: ranked top players. */
+  players: RankedPlayer[];
+  /** Reveal/finished only: how many picked each option. */
+  distribution: number[] | null;
+  /** Reveal/finished only: index of the correct option. */
+  answer: number | null;
+  /** Present when the request carries a player id. */
+  you: {
+    id: string;
+    name: string;
+    score: number;
+    rank: number;
+    answered: boolean;
+    last: { choice: number; correct: boolean; points: number } | null;
+  } | null;
+  isHost: boolean;
+};
