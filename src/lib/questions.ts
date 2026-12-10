@@ -21,6 +21,8 @@ export type Question = {
   explanation: Text;
   source: string;
   reviewed: boolean;
+  /** Picture shown with the question: a drawing id (see Illustration.tsx) or a /public path. */
+  image?: string;
 };
 
 export const categories: { id: CategoryId; name: Text; blurb: Text }[] = [
@@ -65,6 +67,9 @@ const KOC_HISTORY = "kockw.com – Profile › History";
 const KOC_FIRES = "kockw.com – Profile › History › Oil Fires";
 const KOC_OPS = "kockw.com – Profile › Operations";
 const KOC_ABOUT = "kockw.com – Profile › About us / Our Vision";
+const COLREGS = "COLREGs 1972 (IMO), Part C – draft, check against KOC procedures";
+const ICS = "International Code of Signals (IMO) – draft, check against KOC procedures";
+const ISO7010 = "ISO 7010 safety signs – draft, check against KOC procedures";
 const INDUSTRY = "General maritime standard – draft, check against KOC procedures";
 
 const TF: Text[] = [
@@ -758,6 +763,56 @@ export const questions: Question[] = [
     [["Exploration Group", "مجموعة الاستكشاف"], ["Drilling Group", "مجموعة الحفر"], ["Marine Operations Group", "مجموعة العمليات البحرية"], ["Gas Group", "مجموعة الغاز"]],
     ["The Exploration Group leads seismic surveying and is running an unprecedented 3D seismic survey.", "تتولى مجموعة الاستكشاف المسح الزلزالي وتنفذ مسحاً زلزالياً ثلاثي الأبعاد غير مسبوق."],
     KOC_OPS),
+
+  // ---------------- Picture questions (Marine HSE) ----------------
+  {
+    ...mc("s16", "marine-hse", "medium",
+      ["A crane barge working at sea hoists these shapes by day. What do they tell other vessels?", "يرفع صندل رافعة يعمل في البحر هذه الأشكال نهاراً. ماذا تعني للسفن الأخرى؟"],
+      [["Restricted in her ability to manoeuvre", "مقيدة في قدرتها على المناورة"], ["Not under command", "خارجة عن السيطرة"], ["At anchor", "راسية"], ["Aground", "جانحة"]],
+      ["Ball – diamond – ball means 'restricted in ability to manoeuvre', e.g. a crane barge, dredger or diving workboat: keep clear.", "كرة – معين – كرة تعني «مقيدة في قدرتها على المناورة» مثل صندل الرافعة أو الكراكة أو زورق الغوص: ابتعد عنها."],
+      COLREGS),
+    image: "shape-ram",
+  },
+  {
+    ...mc("s17", "marine-hse", "hard",
+      ["A tug has lost her engines and hoists these two shapes. What do they mean?", "فقدت قاطرة محركاتها ورفعت هذين الشكلين. ماذا يعنيان؟"],
+      [["Not under command", "خارجة عن السيطرة"], ["Restricted in her ability to manoeuvre", "مقيدة في قدرتها على المناورة"], ["At anchor", "راسية"], ["Towing more than 200 m", "تقطر لمسافة تزيد عن 200 متر"]],
+      ["Two balls in a vertical line = not under command: she cannot get out of your way.", "كرتان في خط رأسي = سفينة خارجة عن السيطرة، أي لا تستطيع الابتعاد عن طريقك."],
+      COLREGS),
+    image: "shape-nuc",
+  },
+  {
+    ...mc("s18", "marine-hse", "expert",
+      ["A barge shows these three shapes in a vertical line. What has happened?", "يُظهر صندل هذه الأشكال الثلاثة في خط رأسي. ماذا حدث؟"],
+      [["She is aground", "جانح"], ["She is at anchor", "راسٍ"], ["She is restricted in her ability to manoeuvre", "مقيد في قدرته على المناورة"], ["She is not under command", "خارج عن السيطرة"]],
+      ["Three balls in a vertical line mean a vessel aground. At anchor shows one ball.", "ثلاث كرات في خط رأسي تعني سفينة جانحة، أما الراسية فتُظهر كرة واحدة."],
+      COLREGS),
+    image: "shape-aground",
+  },
+  {
+    ...mc("s19", "marine-hse", "medium",
+      ["A workboat supporting divers flies this flag. What should passing vessels do?", "يرفع زورق عمل يدعم الغواصين هذا العلم. ماذا يجب على السفن المارة أن تفعل؟"],
+      [["Keep well clear at slow speed – diver down", "الابتعاد مسافة كافية وبسرعة بطيئة – يوجد غواص"], ["Send a pilot", "إرسال مرشد"], ["Stop – dangerous cargo", "التوقف – حمولة خطرة"], ["Search for a man overboard", "البحث عن شخص سقط في البحر"]],
+      ["Code flag A (Alfa): 'I have a diver down; keep well clear at slow speed.'", "علم الإشارة A (ألفا): «لدي غواص تحت الماء، ابتعد مسافة كافية وبسرعة بطيئة»."],
+      ICS),
+    image: "flag-a",
+  },
+  {
+    ...mc("s20", "marine-hse", "hard",
+      ["A barge alongside flies this red flag while transferring fuel. What does it signal?", "يرفع صندل راسٍ بجانب السفينة هذا العلم الأحمر أثناء نقل الوقود. ماذا يعني؟"],
+      [["Loading, discharging or carrying dangerous goods", "تحميل أو تفريغ أو نقل بضائع خطرة"], ["Diver down", "يوجد غواص"], ["I require medical help", "أحتاج مساعدة طبية"], ["Vessel at anchor", "سفينة راسية"]],
+      ["Code flag B (Bravo): 'I am taking in, discharging or carrying dangerous goods' – no smoking or naked flames nearby.", "علم الإشارة B (برافو): «أقوم بتحميل أو تفريغ أو نقل بضائع خطرة» – يُمنع التدخين أو اللهب المكشوف بالقرب."],
+      ICS),
+    image: "flag-b",
+  },
+  {
+    ...mc("s21", "marine-hse", "medium",
+      ["On a crew boat you see a round blue sign like this. What kind of sign is it?", "على زورق الطاقم ترى علامة زرقاء دائرية مثل هذه. ما نوعها؟"],
+      [["Mandatory – you must do this", "إلزامية – يجب عليك القيام بذلك"], ["Prohibition – you must not do this", "منع – يُمنع القيام بذلك"], ["Warning – hazard ahead", "تحذير – يوجد خطر"], ["Safe condition – emergency equipment", "حالة آمنة – معدات الطوارئ"]],
+      ["Blue circles are mandatory actions (here: wear a lifejacket). Red circles prohibit, yellow triangles warn, green squares show safety equipment and escape routes.", "الدوائر الزرقاء أوامر إلزامية (هنا: ارتداء سترة النجاة)، والدوائر الحمراء للمنع، والمثلثات الصفراء للتحذير، والمربعات الخضراء لمعدات السلامة ومخارج الطوارئ."],
+      ISO7010),
+    image: "sign-mandatory",
+  },
 ];
 
 export const getQuestion = (id: string) => questions.find((q) => q.id === id);

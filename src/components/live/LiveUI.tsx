@@ -1,6 +1,6 @@
 "use client";
 
-import type { RankedPlayer } from "@/lib/game-types";
+import type { RankedPlayer, RankedTeam } from "@/lib/game-types";
 import type { Difficulty, Lang } from "@/lib/questions";
 import { POINTS_MULTIPLIER } from "@/lib/quizzes";
 import { difficultyLabel, t } from "@/lib/i18n";
@@ -29,11 +29,11 @@ export function Timer({ seconds, total }: { seconds: number | null; total: numbe
       className={`relative flex size-20 shrink-0 items-center justify-center rounded-full text-2xl font-bold tabular-nums transition-colors ${
         seconds !== null && seconds <= 5 ? "text-bad" : "text-koc-navy"
       }`}
-      style={{ background: `conic-gradient(${seconds !== null && seconds <= 5 ? "#c62f3b" : "#1a8cff"} ${pct}%, #e3e9f1 0)` }}
+      style={{ background: `conic-gradient(${seconds !== null && seconds <= 5 ? "#c62f3b" : "#1a8cff"} ${pct}%, var(--color-koc-line) 0)` }}
       role="timer"
       aria-live="off"
     >
-      <span className="flex size-16 items-center justify-center rounded-full bg-white shadow-inner">{seconds ?? "–"}</span>
+      <span className="flex size-16 items-center justify-center rounded-full bg-surface shadow-inner">{seconds ?? "–"}</span>
     </div>
   );
 }
@@ -48,12 +48,16 @@ export function Leaderboard({ players, lang, highlight }: { players: RankedPlaye
         >
           <span
             className={`flex size-8 items-center justify-center rounded-full text-sm font-bold tabular-nums ${
-              p.rank === 1 ? "bg-sun text-koc-navy" : p.rank === 2 ? "bg-[#dfe5ec] text-ink" : p.rank === 3 ? "bg-[#f3d9c4] text-[#7a4a22]" : "bg-koc-mist text-koc"
+              p.rank === 1 ? "bg-sun text-[#06294a]" : p.rank === 2 ? "bg-[#dfe5ec] text-[#0f1f33]" : p.rank === 3 ? "bg-[#f3d9c4] text-[#7a4a22]" : "bg-koc-mist text-koc"
             }`}
           >
             {p.rank}
           </span>
-          <span className="flex-1 truncate font-medium">{p.name}</span>
+          <span aria-hidden>{p.avatar}</span>
+          <span className="flex-1 truncate font-medium">
+            {p.name}
+            {p.team && <span className="ms-2 text-xs font-normal text-muted">{p.team}</span>}
+          </span>
           <span className="font-bold text-koc-navy tabular-nums">
             {p.score.toLocaleString(lang === "ar" ? "ar-KW" : "en-US")}
           </span>
@@ -81,6 +85,9 @@ export function Podium({ players, lang }: { players: RankedPlayer[]; lang: Lang 
             <span className="text-4xl" aria-hidden>
               {crowns[i]}
             </span>
+            <span className="mt-1 flex size-14 items-center justify-center rounded-full bg-surface text-3xl shadow-soft" aria-hidden>
+              {p.avatar}
+            </span>
             <span className="mt-1 max-w-full truncate text-lg font-bold text-koc-navy">{p.name}</span>
             <span className="mb-2 text-sm font-semibold tabular-nums text-muted">{p.score}</span>
             <div
@@ -95,6 +102,41 @@ export function Podium({ players, lang }: { players: RankedPlayer[]; lang: Lang 
         ),
       )}
     </div>
+  );
+}
+
+/** Teams ranked by average score. */
+export function TeamBoard({ teams, lang }: { teams: RankedTeam[]; lang: Lang }) {
+  const max = Math.max(1, ...teams.map((t) => t.score));
+  return (
+    <ol className="card space-y-2 p-3" data-testid="team-board">
+      {teams.map((tm) => (
+        <li key={tm.name} className="rounded-2xl px-2 py-1.5">
+          <div className="flex items-center gap-3">
+            <span
+              className={`flex size-8 items-center justify-center rounded-full text-sm font-bold ${
+                tm.rank === 1 ? "bg-sun text-[#06294a]" : "bg-koc-mist text-koc"
+              }`}
+            >
+              {tm.rank}
+            </span>
+            <span className="flex-1 truncate font-semibold">{tm.name}</span>
+            <span className="text-xs text-muted tabular-nums">
+              {tm.members} {t("playersShort", lang)}
+            </span>
+            <span className="w-16 text-end font-bold text-koc-navy tabular-nums">
+              {tm.score.toLocaleString(lang === "ar" ? "ar-KW" : "en-US")}
+            </span>
+          </div>
+          <div className="ms-11 mt-1 h-2 overflow-hidden rounded-full bg-koc-mist">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-koc-bright to-koc transition-all duration-700"
+              style={{ width: `${(tm.score / max) * 100}%` }}
+            />
+          </div>
+        </li>
+      ))}
+    </ol>
   );
 }
 

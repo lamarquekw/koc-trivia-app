@@ -12,6 +12,7 @@ import { randomUnanswered, recordResult, startSession, useLang, useResults, useS
 const allIds = questions.map((q) => q.id);
 import { categoryStyle, difficultyStyle } from "@/lib/category-style";
 import { ScoreTracker } from "./ScoreTracker";
+import { Illustration } from "./Illustration";
 
 export function QuestionDetail({ id }: { id: string }) {
   const lang = useLang();
@@ -48,6 +49,12 @@ export function QuestionDetail({ id }: { id: string }) {
     if (choice === null) return;
     setSubmitted(true);
     recordResult(q.id, choice, choice === answer);
+    // Anonymous count for the review page's question statistics.
+    fetch("/api/stats", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: q.id, correct: choice === answer }),
+    }).catch(() => {});
   };
 
   const goNext = () => {
@@ -105,13 +112,19 @@ export function QuestionDetail({ id }: { id: string }) {
 
           <h1 className="mt-5 font-display text-2xl font-semibold leading-10 text-koc-navy sm:text-[1.75rem]">{q.question[lang]}</h1>
 
+          {q.image && (
+            <div className="mx-auto mt-5 max-w-56">
+              <Illustration image={q.image} />
+            </div>
+          )}
+
           <fieldset className="mt-6 grid gap-3" disabled={submitted}>
             <legend className="sr-only">{q.question[lang]}</legend>
             {options.map((opt, i) => {
               const picked = choice === i;
               let style = picked
                 ? "bg-koc-mist ring-2 ring-koc-bright"
-                : "bg-white ring-1 ring-koc-line hover:ring-koc-bright/60 hover:bg-koc-mist/50";
+                : "bg-surface ring-1 ring-koc-line hover:ring-koc-bright/60 hover:bg-koc-mist/50";
               let badge = picked ? "bg-koc text-white" : "bg-koc-mist text-koc";
               if (submitted && i === answer) {
                 style = "bg-ok-bg ring-2 ring-ok";
@@ -119,7 +132,7 @@ export function QuestionDetail({ id }: { id: string }) {
               } else if (submitted && picked) {
                 style = "bg-bad-bg ring-2 ring-bad";
                 badge = "bg-bad text-white";
-              } else if (submitted) style = "bg-white ring-1 ring-koc-line opacity-60";
+              } else if (submitted) style = "bg-surface ring-1 ring-koc-line opacity-60";
               return (
                 <label
                   key={i}
@@ -170,7 +183,7 @@ export function QuestionDetail({ id }: { id: string }) {
               </div>
               {lastInSession ? (
                 <div
-                  className="mt-5 animate-pop rounded-3xl bg-gradient-to-br from-koc-navy to-koc p-6 text-center text-white"
+                  className="mt-5 animate-pop rounded-3xl bg-gradient-to-br from-[#06294a] to-koc p-6 text-center text-white"
                   data-testid="session-done"
                 >
                   <p className="text-5xl" aria-hidden>

@@ -11,7 +11,7 @@ import { HostingGames } from "./HostingGames";
 const quizStyle = (id: string) =>
   id in categoryStyle
     ? categoryStyle[id as CategoryId]
-    : { icon: "🎲", tint: "bg-sun-bg", text: "text-[#9a5b00]", bar: "from-[#f5a524] to-[#c62f3b]" };
+    : { icon: "🎲", tint: "bg-sun-bg", text: "text-sun-ink", bar: "from-[#f5a524] to-[#c62f3b]" };
 
 export function QuizPicker() {
   const lang = useLang();
@@ -42,7 +42,7 @@ export function QuizPicker() {
                 <p className="mt-3 text-xs font-semibold text-muted">
                   {quizLength(quiz)} {t("questionsCount", lang)} · {QUESTION_SECONDS}s
                 </p>
-                <Link href={`/host/${quiz.id}`} className="btn-soft mt-4 w-full group-hover:bg-koc group-hover:text-white">
+                <Link href={`/host/${quiz.id}`} className="btn-soft mt-4 w-full px-3 text-sm whitespace-nowrap group-hover:bg-koc group-hover:text-white">
                   {t("hostGame", lang)}
                 </Link>
               </div>
@@ -63,7 +63,7 @@ function GrandChallenge() {
   const minutes = Math.round((total * (QUESTION_SECONDS + 15)) / 60);
   return (
     <div
-      className="relative mt-6 overflow-hidden rounded-3xl bg-gradient-to-br from-koc-navy via-[#0b3d6e] to-[#5a3fc0] p-6 text-white shadow-lift sm:p-8"
+      className="relative mt-6 overflow-hidden rounded-3xl bg-gradient-to-br from-[#06294a] via-[#0b3d6e] to-[#5a3fc0] p-6 text-white shadow-lift sm:p-8"
       data-testid="grand"
     >
       <div aria-hidden className="pointer-events-none absolute -end-10 -top-10 text-[10rem] leading-none opacity-10">
@@ -71,7 +71,7 @@ function GrandChallenge() {
       </div>
       <div className="relative grid gap-6 md:grid-cols-[1fr_auto] md:items-center">
         <div>
-          <p className="inline-flex rounded-full bg-sun px-3 py-1 text-xs font-bold text-koc-navy">
+          <p className="inline-flex rounded-full bg-sun px-3 py-1 text-xs font-bold text-[#06294a]">
             ⭐ {t("grandTag", lang)}
           </p>
           <h3 className="mt-3 font-display text-3xl font-bold">{quiz.name[lang]}</h3>
@@ -87,7 +87,7 @@ function GrandChallenge() {
             {t("grandInfo", lang).replace("{n}", String(total)).replace("{m}", String(minutes))}
           </p>
         </div>
-        <Link href="/host/all" className="btn bg-sun px-8 py-4 text-lg text-koc-navy shadow-lg hover:brightness-105">
+        <Link href="/host/all" className="btn bg-sun px-8 py-4 text-lg text-[#06294a] shadow-lg hover:brightness-105">
           🚀 {t("hostGame", lang)}
         </Link>
       </div>

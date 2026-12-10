@@ -72,7 +72,9 @@ export function useCountdown(game: GameView | null, offset: { current: number })
     return () => clearInterval(id);
   }, []);
   if (!game || game.phase !== "question" || now === 0) return null;
-  const left = game.questionStartedAt + game.timeLimitMs - (now + offset.current);
+  // While paused the clock stands still at the moment of pausing.
+  const at = game.pausedAt ?? now + offset.current;
+  const left = game.questionStartedAt + game.timeLimitMs - at;
   return Math.max(0, Math.ceil(left / 1000));
 }
 

@@ -1,7 +1,9 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import type { GameView } from "@/lib/game-types";
+import { AVATARS } from "@/lib/live-options";
 import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/store";
 import { api, playerKeyFor } from "@/lib/live-client";
@@ -14,13 +16,29 @@ export function JoinForm() {
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [avatar, setAvatar] = useState(() => AVATARS[Math.floor(Math.random() * AVATARS.length)]);
+  const [teams, setTeams] = useState<string[]>([]);
+  const [team, setTeam] = useState<string | null>(null);
+
+  // Once the PIN is complete, look up the game's teams (if it is played in teams).
+  useEffect(() => {
+    if (pin.length !== 6) return;
+    let live = true;
+    api<GameView>(pin, {})
+      .then((g) => live && setTeams(g.teamNames))
+      .catch(() => live && setTeams([]));
+    return () => {
+      live = false;
+    };
+  }, [pin]);
+  const needTeam = pin.length === 6 && teams.length > 0;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
     setError(null);
     try {
-      const { playerId } = await api<{ playerId: string }>(pin, {}, { action: "join", name });
+      const { playerId } = await api<{ playerId: string }>(pin, {}, { action: "join", name, avatar, team: team ?? undefined });
       localStorage.setItem(playerKeyFor(pin), playerId);
       router.push(`/play/${pin}`);
     } catch (err) {
@@ -66,9 +84,49 @@ export function JoinForm() {
         required
         minLength={2}
       />
+      <p className="mt-4 text-sm font-medium text-muted">{t("chooseAvatar", lang)}</p>
+      <div className="mt-1.5 grid grid-cols-5 gap-1.5" role="radiogroup" aria-label={t("chooseAvatar", lang)}>
+        {AVATARS.map((a) => (
+          <button
+            key={a}
+            type="button"
+            role="radio"
+            aria-checked={avatar === a}
+            onClick={() => setAvatar(a)}
+            className={`flex aspect-square items-center justify-center rounded-2xl text-2xl transition ${
+              avatar === a ? "scale-105 bg-koc-mist ring-2 ring-koc-bright" : "hover:bg-koc-mist"
+            }`}
+          >
+            {a}
+          </button>
+        ))}
+      </div>
+
+      {needTeam && (
+        <>
+          <p className="mt-4 text-sm font-medium text-muted">👥 {t("chooseTeam", lang)}</p>
+          <div className="mt-1.5 grid grid-cols-2 gap-2" role="radiogroup" aria-label={t("chooseTeam", lang)}>
+            {teams.map((tm) => (
+              <button
+                key={tm}
+                type="button"
+                role="radio"
+                aria-checked={team === tm}
+                onClick={() => setTeam(tm)}
+                className={`truncate rounded-2xl px-3 py-2.5 font-semibold transition ${
+                  team === tm ? "bg-koc text-white shadow-soft" : "bg-koc-mist text-koc hover:brightness-95 dark:hover:brightness-125"
+                }`}
+              >
+                {tm}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+
       <button
         type="submit"
-        disabled={busy || pin.length !== 6 || name.trim().length < 2}
+        disabled={busy || pin.length !== 6 || name.trim().length < 2 || (needTeam && !team)}
         className="btn-primary mt-6 w-full py-3.5 text-lg"
       >
         {t("enter", lang)}

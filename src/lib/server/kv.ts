@@ -81,6 +81,30 @@ class MemoryKV implements KV {
         h.set(a[0], a[1]);
         return 1;
       }
+      case "HDEL": {
+        const h = this.live(key)?.value as Map<string, string> | undefined;
+        if (!h) return 0;
+        return a.reduce((n, f) => n + (h.delete(f) ? 1 : 0), 0);
+      }
+      case "HINCRBY": {
+        const h = this.hash(key);
+        const v = Number(h.get(a[0]) ?? 0) + Number(a[1]);
+        h.set(a[0], String(v));
+        return v;
+      }
+      case "HGET": {
+        const h = this.live(key)?.value as Map<string, string> | undefined;
+        return h?.get(a[0]) ?? null;
+      }
+      case "HSET": {
+        const h = this.hash(key);
+        let added = 0;
+        for (let i = 0; i < a.length; i += 2) {
+          if (!h.has(a[i])) added++;
+          h.set(a[i], a[i + 1]);
+        }
+        return added;
+      }
       case "HLEN":
         return (this.live(key)?.value as Map<string, string> | undefined)?.size ?? 0;
       case "HGETALL": {

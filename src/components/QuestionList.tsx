@@ -9,6 +9,7 @@ import { startSession, useLang, useResults } from "@/lib/store";
 import { MIN_QUESTIONS } from "@/lib/quizzes";
 import { categoryStyle, difficultyStyle } from "@/lib/category-style";
 import { ScoreTracker } from "./ScoreTracker";
+import { DailyQuestion } from "./DailyQuestion";
 
 export function QuestionList({ before }: { before?: React.ReactNode }) {
   const lang = useLang();
@@ -45,7 +46,7 @@ export function QuestionList({ before }: { before?: React.ReactNode }) {
   return (
     <>
       {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-koc-navy via-koc to-koc-bright text-white">
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#06294a] via-koc to-koc-bright text-white">
         <div aria-hidden className="pointer-events-none absolute -top-24 -end-24 size-80 rounded-full bg-white/10 blur-2xl" />
         <div aria-hidden className="pointer-events-none absolute -bottom-32 start-1/3 size-96 rounded-full bg-[#20c4ae]/20 blur-3xl" />
         <div className="relative mx-auto grid max-w-6xl gap-8 px-4 py-12 md:grid-cols-[1fr_340px] md:items-center md:py-16">
@@ -71,6 +72,8 @@ export function QuestionList({ before }: { before?: React.ReactNode }) {
       </section>
 
       {before}
+
+      <DailyQuestion />
 
       <div id="questions" className="mx-auto max-w-6xl scroll-mt-20 px-4 pt-14">
         <div className="flex flex-wrap items-end justify-between gap-4">
@@ -124,7 +127,7 @@ export function QuestionList({ before }: { before?: React.ReactNode }) {
                 aria-pressed={active}
                 onClick={() => setCat(c.id)}
                 className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition ${
-                  active ? "bg-koc-navy text-white shadow-soft" : "bg-white text-ink ring-1 ring-koc-line hover:ring-koc"
+                  active ? "bg-koc text-white shadow-soft" : "bg-surface text-ink ring-1 ring-koc-line hover:ring-koc"
                 }`}
               >
                 {c.id !== "all" && <span aria-hidden className="me-1">{categoryStyle[c.id].icon}</span>}

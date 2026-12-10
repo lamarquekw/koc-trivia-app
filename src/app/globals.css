@@ -9,6 +9,8 @@
   --color-koc-mist: #eef5fc;
   --color-koc-line: #e3e9f1;
   --color-page: #f6f9fd;
+  --color-surface: #ffffff;
+  --color-sun-ink: #9a5b00;
   --color-ink: #0f1f33;
   --color-muted: #5d6b7e;
   --color-ok: #138a4b;
@@ -34,9 +36,32 @@
   }
 }
 
+/* Dark mode: the "dark" class on <html> (set from the header toggle or the system setting). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+.dark {
+  color-scheme: dark;
+  --color-koc: #2f8ae6;
+  --color-koc-dark: #1d6fc2;
+  --color-koc-navy: #e3eefb;
+  --color-koc-mist: #1a2f4b;
+  --color-koc-line: #26405f;
+  --color-page: #0a1628;
+  --color-surface: #11223a;
+  --color-ink: #e6edf6;
+  --color-muted: #9fb2c8;
+  --color-ok: #3ccf86;
+  --color-ok-bg: #10372a;
+  --color-bad: #ff6b76;
+  --color-bad-bg: #42161d;
+  --color-sun-bg: #3a2b0f;
+  --color-sun-ink: #ffc65c;
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -6px rgb(0 0 0 / 0.45);
+}
+
 /* Reusable building blocks. */
 @utility card {
-  @apply rounded-3xl bg-white shadow-soft ring-1 ring-koc-line/70;
+  @apply rounded-3xl bg-surface shadow-soft ring-1 ring-koc-line/70;
 }
 @utility btn {
   @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 font-semibold transition
@@ -47,7 +72,7 @@
     hover:brightness-110;
 }
 @utility btn-soft {
-  @apply btn bg-koc-mist text-koc hover:bg-[#dfecfa];
+  @apply btn bg-koc-mist text-koc hover:brightness-95 dark:hover:brightness-125;
 }
 @utility btn-white {
   @apply btn bg-white text-koc shadow-soft hover:bg-koc-mist;
@@ -59,7 +84,7 @@
   @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold;
 }
 @utility field {
-  @apply w-full rounded-2xl bg-white px-4 py-3 text-ink ring-1 ring-koc-line outline-none transition
+  @apply w-full rounded-2xl bg-surface px-4 py-3 text-ink ring-1 ring-koc-line outline-none transition
     focus:ring-2 focus:ring-koc-bright;
 }
 
