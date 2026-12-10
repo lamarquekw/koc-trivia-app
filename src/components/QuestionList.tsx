@@ -10,9 +10,9 @@ import { MIN_QUESTIONS } from "@/lib/quizzes";
 import { ScoreTracker } from "./ScoreTracker";
 
 const difficultyStyle = {
-  easy: "bg-ok-bg text-ok",
   medium: "bg-[#fff4e0] text-[#8a5300]",
   hard: "bg-bad-bg text-bad",
+  expert: "bg-[#5b0f14] text-white",
 } as const;
 
 export function QuestionList({ before }: { before?: React.ReactNode }) {

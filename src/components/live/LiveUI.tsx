@@ -1,8 +1,9 @@
 "use client";
 
 import type { RankedPlayer } from "@/lib/game-types";
-import type { Lang } from "@/lib/questions";
-import { t } from "@/lib/i18n";
+import type { Difficulty, Lang } from "@/lib/questions";
+import { POINTS_MULTIPLIER } from "@/lib/quizzes";
+import { difficultyLabel, t } from "@/lib/i18n";
 
 // Answer colours drawn from the KOC palette (blue, teal, amber, crimson), lettered A–D.
 export const TILE = [
@@ -77,5 +78,26 @@ export function Podium({ players, lang }: { players: RankedPlayer[]; lang: Lang 
         ),
       )}
     </div>
+  );
+}
+
+/** Difficulty and its points multiplier, e.g. "Extra hard · ×2 points". */
+export function DifficultyBadge({ difficulty, lang }: { difficulty: Difficulty; lang: Lang }) {
+  const mult = POINTS_MULTIPLIER[difficulty];
+  const style = {
+    medium: "bg-[#fff4e0] text-[#8a5300]",
+    hard: "bg-bad-bg text-bad",
+    expert: "bg-[#5b0f14] text-white",
+  }[difficulty];
+  return (
+    <span className={`inline-block px-2.5 py-1 text-sm font-bold ${style}`} data-testid="difficulty">
+      {difficultyLabel[difficulty][lang]}
+      {mult > 1 && (
+        <>
+          {" · "}
+          <span dir="ltr">×{mult}</span> {t("points", lang)}
+        </>
+      )}
+    </span>
   );
 }

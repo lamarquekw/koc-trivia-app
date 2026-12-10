@@ -1,4 +1,4 @@
-import { categories, questions, type CategoryId, type Text } from "./questions";
+import { categories, questions, type CategoryId, type Difficulty, type Text } from "./questions";
 import { shuffle } from "./shuffle";
 
 export type QuizId = CategoryId | "mixed" | "all";
@@ -82,3 +82,6 @@ export function drawQuestions(quiz: Quiz, seen: ReadonlySet<string>, rand: () =>
 
 /** Seconds a player gets to answer one question in a live game. */
 export const QUESTION_SECONDS = 20;
+
+/** Harder questions are worth more in live games (speed points and the fastest bonus). */
+export const POINTS_MULTIPLIER: Record<Difficulty, number> = { medium: 1, hard: 1.5, expert: 2 };

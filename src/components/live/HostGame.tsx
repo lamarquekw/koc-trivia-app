@@ -9,7 +9,7 @@ import { getQuiz } from "@/lib/quizzes";
 import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/store";
 import { api, hostKeyFor, useCountdown, useGame, useOrigin, useStored } from "@/lib/live-client";
-import { Leaderboard, Letter, Podium, TILE, Timer } from "./LiveUI";
+import { DifficultyBadge, Leaderboard, Letter, Podium, TILE, Timer } from "./LiveUI";
 import { JoinQr } from "./JoinQr";
 
 export function HostGame({ pin }: { pin: string }) {
@@ -123,7 +123,10 @@ export function HostGame({ pin }: { pin: string }) {
             {game.phase === "question" ? (
               <Timer seconds={seconds} total={game.timeLimitMs / 1000} />
             ) : null}
-            <h1 className="flex-1 font-display text-3xl leading-tight text-koc sm:text-4xl">{q.question[lang]}</h1>
+            <div className="flex-1">
+              <DifficultyBadge difficulty={q.difficulty} lang={lang} />
+              <h1 className="mt-2 font-display text-3xl leading-tight text-koc sm:text-4xl">{q.question[lang]}</h1>
+            </div>
             <div className="text-center">
               <p className="text-4xl font-bold text-koc-dark tabular-nums">
                 {game.answeredCount}/{game.playerCount}

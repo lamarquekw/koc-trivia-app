@@ -7,7 +7,7 @@ import { arrange } from "@/lib/shuffle";
 import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/store";
 import { api, playerKeyFor, useCountdown, useGame, useStored } from "@/lib/live-client";
-import { Letter, TILE, Timer } from "./LiveUI";
+import { DifficultyBadge, Letter, TILE, Timer } from "./LiveUI";
 
 export function PlayerGame({ pin }: { pin: string }) {
   const lang = useLang();
@@ -74,7 +74,10 @@ export function PlayerGame({ pin }: { pin: string }) {
         <div className="mt-4 flex flex-1 flex-col">
           <div className="flex items-center gap-4">
             <Timer seconds={seconds} total={game.timeLimitMs / 1000} />
-            <h1 className="flex-1 font-display text-xl leading-snug text-koc">{q.question[lang]}</h1>
+            <div className="flex-1">
+              <DifficultyBadge difficulty={q.difficulty} lang={lang} />
+              <h1 className="mt-1 font-display text-xl leading-snug text-koc">{q.question[lang]}</h1>
+            </div>
           </div>
           <div className="mt-4 grid flex-1 grid-cols-1 gap-3">
             {options.map((o, i) => (

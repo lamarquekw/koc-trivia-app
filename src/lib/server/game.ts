@@ -2,7 +2,7 @@ import "server-only";
 
 import { randomBytes, randomInt } from "node:crypto";
 import { getQuestion } from "../questions";
-import { drawQuestions, getQuiz, QUESTION_SECONDS } from "../quizzes";
+import { drawQuestions, getQuiz, POINTS_MULTIPLIER, QUESTION_SECONDS } from "../quizzes";
 import { arrange } from "../shuffle";
 import type { GameView, Phase, RankedPlayer } from "../game-types";
 import { hashToObject, kv } from "./kv";
@@ -44,12 +44,12 @@ function speedPoints(elapsed: number, limit: number) {
 }
 
 /** Each player's total for one question (speed points + fastest bonus), and the fastest players. */
-function scoreQuestion(answers: Record<string, Answer>) {
+function scoreQuestion(answers: Record<string, Answer>, multiplier = 1) {
   const fastest = Object.entries(answers)
     .filter(([, a]) => a.correct)
     .sort(([, a], [, b]) => (a.ms ?? Infinity) - (b.ms ?? Infinity))
     .slice(0, SPEED_BONUS.length);
-  const bonus = new Map(fastest.map(([pid], i) => [pid, SPEED_BONUS[i]]));
+  const bonus = new Map(fastest.map(([pid], i) => [pid, Math.round(SPEED_BONUS[i] * multiplier)]));
   const totals = new Map(Object.entries(answers).map(([pid, a]) => [pid, a.points + (bonus.get(pid) ?? 0)]));
   return { totals, bonus, fastest: fastest.map(([pid, a]) => ({ pid, ms: a.ms ?? 0 })) };
 }
@@ -137,7 +137,8 @@ export async function submitAnswer(pin: string, playerId: string, choice: number
   // Options are shown shuffled (seeded by the PIN), so compare in display order.
   const correct = choice === arrange(q, s.pin).answer;
   // The faster the correct answer, the more points (plus a bonus for the 3 fastest, added when scored).
-  const points = correct ? speedPoints(elapsed, s.timeLimitMs) : 0;
+  // Hard ×1.5, Extra hard ×2.
+  const points = correct ? Math.round(speedPoints(elapsed, s.timeLimitMs) * POINTS_MULTIPLIER[q.difficulty]) : 0;
   const answer: Answer = { choice, correct, points, ms: Math.max(0, elapsed) };
   const aKey = key(pin, "a", s.qIndex);
   const [stored] = await kv.run([
@@ -203,9 +204,14 @@ export async function view(pin: string, opts: { playerId?: string; hostKey?: str
   // Scores count the current question only once it has been revealed.
   const counted = showResults ? answersByQ : answersByQ.slice(0, Math.max(0, s.qIndex));
   const scores = new Map(players.map((p) => [p.id, 0]));
-  for (const qa of counted)
-    for (const [pid, pts] of scoreQuestion(qa).totals) scores.set(pid, (scores.get(pid) ?? 0) + pts);
-  const currentScore = scoreQuestion(current);
+  const multiplierAt = (i: number) => {
+    const qq = getQuestion(s.questionIds[i]);
+    return qq ? POINTS_MULTIPLIER[qq.difficulty] : 1;
+  };
+  counted.forEach((qa, i) => {
+    for (const [pid, pts] of scoreQuestion(qa, multiplierAt(i)).totals) scores.set(pid, (scores.get(pid) ?? 0) + pts);
+  });
+  const currentScore = scoreQuestion(current, s.qIndex >= 0 ? multiplierAt(s.qIndex) : 1);
   const names = new Map(players.map((p) => [p.id, p.name]));
 
   const ranked: RankedPlayer[] = players
@@ -239,7 +245,7 @@ export async function view(pin: string, opts: { playerId?: string; hostKey?: str
     distribution,
     answer: showResults && q ? arrange(q, s.pin).answer : null,
     fastest: showResults
-      ? currentScore.fastest.map((f, i) => ({ name: names.get(f.pid) ?? "?", ms: f.ms, bonus: SPEED_BONUS[i] }))
+      ? currentScore.fastest.map((f) => ({ name: names.get(f.pid) ?? "?", ms: f.ms, bonus: currentScore.bonus.get(f.pid) ?? 0 }))
       : [],
     you: me
       ? {

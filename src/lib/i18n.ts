@@ -90,8 +90,8 @@ const ui = {
   yourTime: { en: "Your time", ar: "وقتك" },
   speedBonus: { en: "Speed bonus", ar: "مكافأة السرعة" },
   speedRule: {
-    en: "The faster you answer correctly, the more points you get (1000 down to 200). The 3 fastest correct answers to each question earn a bonus of +300, +200 and +100.",
-    ar: "كلما أجبت بشكل صحيح أسرع حصلت على نقاط أكثر (من 1000 إلى 200). وتحصل أسرع 3 إجابات صحيحة في كل سؤال على مكافأة +300 و+200 و+100.",
+    en: "The faster you answer correctly, the more points you get (1000 down to 200). The 3 fastest correct answers to each question earn a bonus of +300, +200 and +100. Hard questions are worth ×1.5 and Extra hard ×2.",
+    ar: "كلما أجبت بشكل صحيح أسرع حصلت على نقاط أكثر (من 1000 إلى 200). وتحصل أسرع 3 إجابات صحيحة في كل سؤال على مكافأة +300 و+200 و+100. الأسئلة الصعبة ×1.5 والصعبة جداً ×2.",
   },
   grandTag: { en: "All teams · All questions", ar: "كل الفرق · كل الأسئلة" },
   grandInfo: {
@@ -115,9 +115,9 @@ export type UiKey = keyof typeof ui;
 export const t = (key: UiKey, lang: Lang) => ui[key][lang];
 
 export const difficultyLabel: Record<Difficulty, Record<Lang, string>> = {
-  easy: { en: "Easy", ar: "سهل" },
   medium: { en: "Medium", ar: "متوسط" },
   hard: { en: "Hard", ar: "صعب" },
+  expert: { en: "Extra hard", ar: "صعب جداً" },
 };
 
 export const typeLabel: Record<QuestionType, Record<Lang, string>> = {
