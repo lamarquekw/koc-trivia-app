@@ -23,6 +23,8 @@ export type GameView = {
   distribution: number[] | null;
   /** Reveal/finished only: index of the correct option. */
   answer: number | null;
+  /** Reveal/finished only: the fastest correct answers to this question, with their bonus. */
+  fastest: { name: string; ms: number; bonus: number }[];
   /** Present when the request carries a player id. */
   you: {
     id: string;
@@ -30,7 +32,8 @@ export type GameView = {
     score: number;
     rank: number;
     answered: boolean;
-    last: { choice: number; correct: boolean; points: number } | null;
+    /** points = speed points + fastest bonus; ms = time taken to answer. */
+    last: { choice: number; correct: boolean; points: number; bonus: number; ms: number | null } | null;
   } | null;
   isHost: boolean;
 };

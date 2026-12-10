@@ -10,6 +10,7 @@ import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/store";
 import { api, hostKeyFor, useCountdown, useGame, useOrigin, useStored } from "@/lib/live-client";
 import { Leaderboard, Letter, Podium, TILE, Timer } from "./LiveUI";
+import { JoinQr } from "./JoinQr";
 
 export function HostGame({ pin }: { pin: string }) {
   const lang = useLang();
@@ -81,9 +82,15 @@ export function HostGame({ pin }: { pin: string }) {
         <section className="mt-6 grid gap-6 md:grid-cols-[1fr_1fr]">
           <div className="bg-koc p-8 text-center text-white">
             <p className="text-lg">
+              {t("scanToJoin", lang)}
+            </p>
+            <div className="mt-4">
+              <JoinQr url={origin ? `${origin}/join?pin=${pin}` : ""} label={t("scanToJoin", lang)} />
+            </div>
+            <p className="mt-4 text-sm text-white/80">
               {t("joinAt", lang)} <b dir="ltr">{origin.replace(/^https?:\/\//, "")}/join</b>
             </p>
-            <p className="mt-6 text-sm uppercase tracking-widest text-white/80">{t("gamePin", lang)}</p>
+            <p className="mt-4 text-sm uppercase tracking-widest text-white/80">{t("gamePin", lang)}</p>
             <p className="font-display text-7xl font-bold tracking-[0.2em] tabular-nums" dir="ltr" data-testid="pin">
               {pin}
             </p>
@@ -160,6 +167,23 @@ export function HostGame({ pin }: { pin: string }) {
                 </p>
               </div>
               <div>
+                {game.fastest.length > 0 && (
+                  <div className="mb-4" data-testid="fastest">
+                    <h2 className="mb-2 font-display text-xl text-koc">⚡ {t("fastest", lang)}</h2>
+                    <ol className="space-y-1">
+                      {game.fastest.map((f, i) => (
+                        <li key={i} className="flex items-center gap-3 bg-[#fff4e0] px-3 py-1.5">
+                          <span className="font-bold text-[#8a5300]">{i + 1}</span>
+                          <span className="flex-1 truncate font-bold">{f.name}</span>
+                          <span className="tabular-nums text-muted" dir="ltr">
+                            {(f.ms / 1000).toFixed(1)}s
+                          </span>
+                          <span className="font-bold tabular-nums text-ok">+{f.bonus}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                )}
                 <h2 className="mb-2 font-display text-xl text-koc">{t("leaderboard", lang)}</h2>
                 <Leaderboard players={game.players.slice(0, 5)} lang={lang} />
               </div>

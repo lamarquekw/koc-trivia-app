@@ -44,6 +44,7 @@ export function JoinForm() {
         onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
         className="mt-1 w-full bg-white px-3 py-3 text-center text-3xl font-bold tracking-[0.3em] text-ink outline-none"
         placeholder="000000"
+        autoFocus={pin.length !== 6}
         required
         pattern="\d{6}"
       />
@@ -55,6 +56,8 @@ export function JoinForm() {
         autoComplete="nickname"
         value={name}
         maxLength={20}
+        // Arrived by scanning the QR code: PIN is filled in, go straight to the name.
+        autoFocus={pin.length === 6}
         onChange={(e) => setName(e.target.value)}
         className="mt-1 w-full bg-white px-3 py-3 text-lg text-ink outline-none"
         required

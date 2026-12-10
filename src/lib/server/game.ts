@@ -31,7 +31,28 @@ type State = {
 };
 
 type Player = { id: string; name: string };
-type Answer = { choice: number; correct: boolean; points: number };
+/** `ms` = time taken to answer; `points` = speed points before any bonus. */
+type Answer = { choice: number; correct: boolean; points: number; ms?: number };
+
+/** Extra points for the 1st, 2nd and 3rd fastest correct answers to each question. */
+export const SPEED_BONUS = [300, 200, 100];
+
+/** Speed points: 1000 for an instant correct answer, falling to 200 at the buzzer. */
+function speedPoints(elapsed: number, limit: number) {
+  const ratio = Math.min(1, Math.max(0, elapsed / limit));
+  return Math.round(1000 - 800 * ratio);
+}
+
+/** Each player's total for one question (speed points + fastest bonus), and the fastest players. */
+function scoreQuestion(answers: Record<string, Answer>) {
+  const fastest = Object.entries(answers)
+    .filter(([, a]) => a.correct)
+    .sort(([, a], [, b]) => (a.ms ?? Infinity) - (b.ms ?? Infinity))
+    .slice(0, SPEED_BONUS.length);
+  const bonus = new Map(fastest.map(([pid], i) => [pid, SPEED_BONUS[i]]));
+  const totals = new Map(Object.entries(answers).map(([pid, a]) => [pid, a.points + (bonus.get(pid) ?? 0)]));
+  return { totals, bonus, fastest: fastest.map(([pid, a]) => ({ pid, ms: a.ms ?? 0 })) };
+}
 
 export class GameError extends Error {
   constructor(
@@ -115,10 +136,9 @@ export async function submitAnswer(pin: string, playerId: string, choice: number
 
   // Options are shown shuffled (seeded by the PIN), so compare in display order.
   const correct = choice === arrange(q, s.pin).answer;
-  // Up to 1000 points, falling to 500 at the buzzer: rewards being right and quick.
-  const ratio = Math.min(1, Math.max(0, elapsed / s.timeLimitMs));
-  const points = correct ? Math.round(1000 * (1 - ratio / 2)) : 0;
-  const answer: Answer = { choice, correct, points };
+  // The faster the correct answer, the more points (plus a bonus for the 3 fastest, added when scored).
+  const points = correct ? speedPoints(elapsed, s.timeLimitMs) : 0;
+  const answer: Answer = { choice, correct, points, ms: Math.max(0, elapsed) };
   const aKey = key(pin, "a", s.qIndex);
   const [stored] = await kv.run([
     ["HSETNX", aKey, playerId, JSON.stringify(answer)],
@@ -183,7 +203,10 @@ export async function view(pin: string, opts: { playerId?: string; hostKey?: str
   // Scores count the current question only once it has been revealed.
   const counted = showResults ? answersByQ : answersByQ.slice(0, Math.max(0, s.qIndex));
   const scores = new Map(players.map((p) => [p.id, 0]));
-  for (const qa of counted) for (const [pid, a] of Object.entries(qa)) scores.set(pid, (scores.get(pid) ?? 0) + a.points);
+  for (const qa of counted)
+    for (const [pid, pts] of scoreQuestion(qa).totals) scores.set(pid, (scores.get(pid) ?? 0) + pts);
+  const currentScore = scoreQuestion(current);
+  const names = new Map(players.map((p) => [p.id, p.name]));
 
   const ranked: RankedPlayer[] = players
     .map((p) => ({ id: p.id, name: p.name, score: scores.get(p.id) ?? 0, rank: 0 }))
@@ -215,6 +238,9 @@ export async function view(pin: string, opts: { playerId?: string; hostKey?: str
     players: phase === "lobby" ? ranked : showResults ? ranked.slice(0, 10) : [],
     distribution,
     answer: showResults && q ? arrange(q, s.pin).answer : null,
+    fastest: showResults
+      ? currentScore.fastest.map((f, i) => ({ name: names.get(f.pid) ?? "?", ms: f.ms, bonus: SPEED_BONUS[i] }))
+      : [],
     you: me
       ? {
           id: me.id,
@@ -222,7 +248,16 @@ export async function view(pin: string, opts: { playerId?: string; hostKey?: str
           score: me.score,
           rank: me.rank,
           answered: Boolean(myAnswer),
-          last: showResults && myAnswer ? myAnswer : null,
+          last:
+            showResults && myAnswer
+              ? {
+                  choice: myAnswer.choice,
+                  correct: myAnswer.correct,
+                  points: currentScore.totals.get(me.id) ?? 0,
+                  bonus: currentScore.bonus.get(me.id) ?? 0,
+                  ms: myAnswer.ms ?? null,
+                }
+              : null,
         }
       : null,
     isHost: Boolean(opts.hostKey && opts.hostKey === s.hostKey),

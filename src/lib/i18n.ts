@@ -85,6 +85,14 @@ const ui = {
     en: "{n} questions are drawn at random from {pool}. Questions you have already hosted on this device come last, and the answer order is shuffled every game.",
     ar: "يتم اختيار {n} أسئلة عشوائياً من بين {pool} سؤالاً. الأسئلة التي سبق أن استضفتها من هذا الجهاز تأتي في الأخير، ويتغير ترتيب الإجابات في كل لعبة.",
   },
+  scanToJoin: { en: "Scan to join", ar: "امسح الرمز للانضمام" },
+  fastest: { en: "Fastest correct answers", ar: "أسرع الإجابات الصحيحة" },
+  yourTime: { en: "Your time", ar: "وقتك" },
+  speedBonus: { en: "Speed bonus", ar: "مكافأة السرعة" },
+  speedRule: {
+    en: "The faster you answer correctly, the more points you get (1000 down to 200). The 3 fastest correct answers to each question earn a bonus of +300, +200 and +100.",
+    ar: "كلما أجبت بشكل صحيح أسرع حصلت على نقاط أكثر (من 1000 إلى 200). وتحصل أسرع 3 إجابات صحيحة في كل سؤال على مكافأة +300 و+200 و+100.",
+  },
   grandTag: { en: "All teams · All questions", ar: "كل الفرق · كل الأسئلة" },
   grandInfo: {
     en: "{n} questions in one session, about {m} minutes. Each team joins with its team name as the nickname, and the leaderboard decides the winner.",

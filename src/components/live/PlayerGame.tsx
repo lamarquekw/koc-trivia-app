@@ -66,6 +66,7 @@ export function PlayerGame({ pin }: { pin: string }) {
           <p className="font-display text-3xl text-koc">{t("youreIn", lang)}</p>
           <p className="mt-2 text-lg">{you.name}</p>
           <p className="mt-6 animate-pulse text-muted">{t("waitHost", lang)}</p>
+          <p className="mt-6 max-w-sm bg-[#fff4e0] p-3 text-sm leading-6">⚡ {t("speedRule", lang)}</p>
         </Center>
       )}
 
@@ -117,6 +118,16 @@ export function PlayerGame({ pin }: { pin: string }) {
               <p className="mt-1 text-lg font-bold tabular-nums">
                 +{you.last.points} {t("points", lang)}
               </p>
+              {you.last.ms !== null && (
+                <p className="mt-1 text-sm text-ink tabular-nums">
+                  {t("yourTime", lang)}: <span dir="ltr">{(you.last.ms / 1000).toFixed(1)}s</span>
+                </p>
+              )}
+              {you.last.bonus > 0 && (
+                <p className="mt-2 inline-block bg-[#fff4e0] px-3 py-1 font-bold text-[#8a5300]">
+                  ⚡ {t("speedBonus", lang)} +{you.last.bonus}
+                </p>
+              )}
             </div>
           ) : (
             <div className="w-full bg-koc-mist p-6 text-center">

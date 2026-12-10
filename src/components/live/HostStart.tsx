@@ -64,6 +64,7 @@ export function HostStart({ quizId }: { quizId: string }) {
             .replace("{n}", String(quizLength(quiz)))
             .replace("{pool}", String(poolSize(quiz)))}
         </p>
+        <p className="mt-3 border-s-4 border-[#c77700] bg-[#fff4e0] p-4 leading-7">⚡ {t("speedRule", lang)}</p>
         <button
           type="button"
           onClick={create}
