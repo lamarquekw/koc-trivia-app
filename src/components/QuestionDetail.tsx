@@ -1,16 +1,24 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { getCategory, getQuestion, questions } from "@/lib/questions";
 import { difficultyLabel, t, typeLabel } from "@/lib/i18n";
-import { recordResult, useLang, useResults } from "@/lib/store";
+import { arrange } from "@/lib/shuffle";
+import { MIN_QUESTIONS } from "@/lib/quizzes";
+import { randomUnanswered, recordResult, startSession, useLang, useResults, useSession } from "@/lib/store";
+
+const allIds = questions.map((q) => q.id);
 import { ScoreTracker } from "./ScoreTracker";
 
 export function QuestionDetail({ id }: { id: string }) {
   const lang = useLang();
   const results = useResults();
+  const session = useSession();
+  const router = useRouter();
   const q = getQuestion(id);
+  const [allSeen, setAllSeen] = useState(false);
   const [choice, setChoice] = useState<number | null>(null);
   const [submitted, setSubmitted] = useState(false);
 
@@ -26,14 +34,31 @@ export function QuestionDetail({ id }: { id: string }) {
   }
 
   const index = questions.indexOf(q);
-  const nextQ = questions[(index + 1) % questions.length];
-  const isCorrect = submitted && choice === q.answer;
+  // Options are shuffled per session, so the right answer isn't always first.
+  const { options, answer } = arrange(q, session?.seed ?? "practice");
+  const isCorrect = submitted && choice === answer;
   const previous = results[q.id];
+  const pos = session ? session.ids.indexOf(q.id) : -1;
+  const inSession = pos >= 0;
+  const lastInSession = inSession && pos === session!.ids.length - 1;
+  const sessionCorrect = inSession ? session!.ids.filter((sid) => results[sid]?.correct).length : 0;
 
   const submit = () => {
     if (choice === null) return;
     setSubmitted(true);
-    recordResult(q.id, choice, choice === q.answer);
+    recordResult(q.id, choice, choice === answer);
+  };
+
+  const goNext = () => {
+    if (inSession && !lastInSession) return router.push(`/questions/${session!.ids[pos + 1]}`);
+    const nextId = randomUnanswered(allIds, q.id);
+    if (nextId) router.push(`/questions/${nextId}`);
+    else setAllSeen(true);
+  };
+
+  const newSession = () => {
+    const s = startSession(allIds, MIN_QUESTIONS);
+    router.push(`/questions/${s.ids[0]}`);
   };
 
   return (
@@ -50,7 +75,15 @@ export function QuestionDetail({ id }: { id: string }) {
             <span className="bg-koc-mist px-2 py-0.5">{difficultyLabel[q.difficulty][lang]}</span>
             <span className="bg-koc-mist px-2 py-0.5">{typeLabel[q.type][lang]}</span>
             <span className="ms-auto text-muted">
-              {t("questionLabel", lang)} {index + 1} / {questions.length}
+              {inSession ? (
+                <>
+                  {t("sessionLabel", lang)} {pos + 1} / {session!.ids.length}
+                </>
+              ) : (
+                <>
+                  {t("questionLabel", lang)} {index + 1} / {questions.length}
+                </>
+              )}
             </span>
           </div>
 
@@ -58,10 +91,10 @@ export function QuestionDetail({ id }: { id: string }) {
 
           <fieldset className="mt-6 space-y-3" disabled={submitted}>
             <legend className="sr-only">{q.question[lang]}</legend>
-            {q.options.map((opt, i) => {
+            {options.map((opt, i) => {
               const picked = choice === i;
               let style = picked ? "border-koc bg-[#e8f1f9]" : "border-koc-line hover:border-koc";
-              if (submitted && i === q.answer) style = "border-ok bg-ok-bg";
+              if (submitted && i === answer) style = "border-ok bg-ok-bg";
               else if (submitted && picked) style = "border-bad bg-bad-bg";
               return (
                 <label
@@ -76,8 +109,8 @@ export function QuestionDetail({ id }: { id: string }) {
                     onChange={() => setChoice(i)}
                   />
                   <span className="flex-1">{opt[lang]}</span>
-                  {submitted && i === q.answer && <span className="font-bold text-ok">✓</span>}
-                  {submitted && picked && i !== q.answer && <span className="font-bold text-bad">✗</span>}
+                  {submitted && i === answer && <span className="font-bold text-ok">✓</span>}
+                  {submitted && picked && i !== answer && <span className="font-bold text-bad">✗</span>}
                 </label>
               );
             })}
@@ -98,7 +131,7 @@ export function QuestionDetail({ id }: { id: string }) {
                 <p className="font-bold">{isCorrect ? t("wellDone", lang) : t("notQuite", lang)}</p>
                 {!isCorrect && (
                   <p className="mt-1 text-ink">
-                    {t("correctAnswer", lang)}: <b>{q.options[q.answer][lang]}</b>
+                    {t("correctAnswer", lang)}: <b>{options[answer][lang]}</b>
                   </p>
                 )}
               </div>
@@ -110,21 +143,30 @@ export function QuestionDetail({ id }: { id: string }) {
                   {!q.reviewed && <> · {t("draft", lang)}</>}
                 </p>
               </div>
-              <div className="mt-5 flex flex-wrap gap-3">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSubmitted(false);
-                    setChoice(null);
-                  }}
-                  className="border border-koc px-5 py-2 text-koc hover:bg-koc hover:text-white"
-                >
-                  {t("tryAgain", lang)}
-                </button>
-                <Link href={`/questions/${nextQ.id}`} className="bg-koc px-5 py-2 text-white hover:bg-koc-dark">
-                  {t("next", lang)} <span className="inline-block rtl:rotate-180">→</span>
-                </Link>
-              </div>
+              {lastInSession ? (
+                <div className="mt-5 bg-koc p-5 text-white" data-testid="session-done">
+                  <p className="font-display text-2xl">{t("sessionDone", lang)}</p>
+                  <p className="mt-1">
+                    {t("sessionScore", lang)
+                      .replace("{c}", String(sessionCorrect))
+                      .replace("{n}", String(session!.ids.length))}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={newSession}
+                    className="mt-4 bg-white px-5 py-2 font-bold text-koc hover:bg-koc-mist"
+                  >
+                    {t("newSession", lang)}
+                  </button>
+                </div>
+              ) : (
+                <div className="mt-5 flex flex-wrap items-center gap-3">
+                  <button type="button" onClick={goNext} className="bg-koc px-5 py-2 text-white hover:bg-koc-dark">
+                    {t("next", lang)} <span className="inline-block rtl:rotate-180">→</span>
+                  </button>
+                  {allSeen && <p className="text-sm text-muted">{t("allSeen", lang)}</p>}
+                </div>
+              )}
             </div>
           )}
 

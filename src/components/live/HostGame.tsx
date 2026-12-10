@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import type { GameView } from "@/lib/game-types";
 import { getQuestion } from "@/lib/questions";
+import { arrange } from "@/lib/shuffle";
 import { getQuiz } from "@/lib/quizzes";
 import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/store";
@@ -26,6 +27,8 @@ export function HostGame({ pin }: { pin: string }) {
 
   const quiz = getQuiz(game.quizId)!;
   const q = game.questionId ? getQuestion(game.questionId) : undefined;
+  // Same seeded order as the server and every other screen in this game.
+  const options = q ? arrange(q, pin).options : [];
   const isLast = game.qIndex + 1 >= game.total;
 
   const next = async () => {
@@ -123,7 +126,7 @@ export function HostGame({ pin }: { pin: string }) {
           </div>
 
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
-            {q.options.map((o, i) => {
+            {options.map((o, i) => {
               const dim = game.phase === "reveal" && i !== game.answer;
               const count = game.distribution?.[i] ?? 0;
               return (

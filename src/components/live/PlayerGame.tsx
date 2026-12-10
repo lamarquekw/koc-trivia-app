@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { getQuestion } from "@/lib/questions";
+import { arrange } from "@/lib/shuffle";
 import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/store";
 import { api, playerKeyFor, useCountdown, useGame, useStored } from "@/lib/live-client";
@@ -32,6 +33,8 @@ export function PlayerGame({ pin }: { pin: string }) {
 
   const you = game.you;
   const q = game.questionId ? getQuestion(game.questionId) : undefined;
+  // Same seeded order as the server and every other screen in this game.
+  const options = q ? arrange(q, pin).options : [];
   const lockedChoice = sent?.q === game.qIndex ? sent.choice : null;
   const answered = you.answered || lockedChoice !== null;
 
@@ -73,7 +76,7 @@ export function PlayerGame({ pin }: { pin: string }) {
             <h1 className="flex-1 font-display text-xl leading-snug text-koc">{q.question[lang]}</h1>
           </div>
           <div className="mt-4 grid flex-1 grid-cols-1 gap-3">
-            {q.options.map((o, i) => (
+            {options.map((o, i) => (
               <button
                 key={i}
                 type="button"
@@ -94,7 +97,7 @@ export function PlayerGame({ pin }: { pin: string }) {
           {lockedChoice !== null && (
             <div className={`flex items-center gap-3 px-5 py-3 text-xl text-white ${TILE[lockedChoice].bg}`}>
               <Letter i={lockedChoice} />
-              {q.options[lockedChoice][lang]}
+              {options[lockedChoice][lang]}
             </div>
           )}
           <p className="mt-6 font-display text-2xl text-koc">{t("lockedIn", lang)}</p>
@@ -122,7 +125,7 @@ export function PlayerGame({ pin }: { pin: string }) {
           )}
           {!you.last?.correct && game.answer !== null && (
             <p className="mt-4 text-center">
-              {t("correctAnswer", lang)}: <b>{q.options[game.answer][lang]}</b>
+              {t("correctAnswer", lang)}: <b>{options[game.answer][lang]}</b>
             </p>
           )}
           <p className="mt-6 text-lg">

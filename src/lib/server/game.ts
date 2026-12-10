@@ -2,7 +2,8 @@ import "server-only";
 
 import { randomBytes, randomInt } from "node:crypto";
 import { getQuestion } from "../questions";
-import { getQuiz, QUESTION_SECONDS } from "../quizzes";
+import { drawQuestions, getQuiz, QUESTION_SECONDS } from "../quizzes";
+import { arrange } from "../shuffle";
 import type { GameView, Phase, RankedPlayer } from "../game-types";
 import { hashToObject, kv } from "./kv";
 
@@ -21,6 +22,8 @@ type State = {
   pin: string;
   quizId: string;
   hostKey: string;
+  /** This game's questions, drawn at random when it was created. */
+  questionIds: string[];
   phase: Phase;
   qIndex: number;
   questionStartedAt: number;
@@ -52,10 +55,11 @@ async function save(s: State) {
   await kv.run([["SET", key(s.pin), JSON.stringify(s), "EX", TTL]]);
 }
 
-export async function createGame(quizId: string) {
+export async function createGame(quizId: string, seen: string[] = []) {
   const quiz = getQuiz(quizId);
   if (!quiz) throw new GameError("Unknown quiz");
   const hostKey = randomBytes(16).toString("hex");
+  const questionIds = drawQuestions(quiz, new Set(seen.filter((x) => typeof x === "string").slice(0, 500)));
   for (let attempt = 0; attempt < 10; attempt++) {
     const pin = String(randomInt(100000, 1000000));
     const state: State = {
@@ -64,11 +68,12 @@ export async function createGame(quizId: string) {
       hostKey,
       phase: "lobby",
       qIndex: -1,
+      questionIds,
       questionStartedAt: 0,
       timeLimitMs: QUESTION_SECONDS * 1000,
     };
     const [ok] = await kv.run([["SET", key(pin), JSON.stringify(state), "NX", "EX", TTL]]);
-    if (ok) return { pin, hostKey };
+    if (ok) return { pin, hostKey, questionIds };
   }
   throw new GameError("Could not allocate a PIN, try again", 503);
 }
@@ -93,8 +98,7 @@ export async function joinGame(pin: string, rawName: string) {
 }
 
 function questionFor(s: State) {
-  const quiz = getQuiz(s.quizId)!;
-  const id = quiz.questionIds[s.qIndex];
+  const id = s.questionIds[s.qIndex];
   return id ? getQuestion(id) ?? null : null;
 }
 
@@ -109,7 +113,8 @@ export async function submitAnswer(pin: string, playerId: string, choice: number
   if (!q || !Number.isInteger(choice) || choice < 0 || choice >= q.options.length)
     throw new GameError("Invalid choice");
 
-  const correct = choice === q.answer;
+  // Options are shown shuffled (seeded by the PIN), so compare in display order.
+  const correct = choice === arrange(q, s.pin).answer;
   // Up to 1000 points, falling to 500 at the buzzer: rewards being right and quick.
   const ratio = Math.min(1, Math.max(0, elapsed / s.timeLimitMs));
   const points = correct ? Math.round(1000 * (1 - ratio / 2)) : 0;
@@ -131,7 +136,7 @@ export async function advance(pin: string, hostKey: string, from: Phase, qIndex:
   const s = await load(pin);
   if (s.hostKey !== hostKey) throw new GameError("Only the host can do that", 403);
   if (s.qIndex !== qIndex) return;
-  const total = getQuiz(s.quizId)!.questionIds.length;
+  const total = s.questionIds.length;
 
   if (s.phase === "question" && from !== "reveal") {
     s.phase = "reveal";
@@ -150,7 +155,6 @@ export async function advance(pin: string, hostKey: string, from: Phase, qIndex:
 /** Everything a host or player screen needs, in one read. */
 export async function view(pin: string, opts: { playerId?: string; hostKey?: string }): Promise<GameView> {
   const s = await load(pin);
-  const quiz = getQuiz(s.quizId)!;
   const now = Date.now();
   const answerKeys = Array.from({ length: Math.max(0, s.qIndex + 1) }, (_, i) => key(pin, "a", i));
   const [rawPlayers, ...rawAnswers] = await kv.run([
@@ -201,7 +205,7 @@ export async function view(pin: string, opts: { playerId?: string; hostKey?: str
     quizId: s.quizId,
     phase,
     qIndex: s.qIndex,
-    total: quiz.questionIds.length,
+    total: s.questionIds.length,
     questionId: q?.id ?? null,
     serverNow: now,
     questionStartedAt: s.questionStartedAt,
@@ -210,7 +214,7 @@ export async function view(pin: string, opts: { playerId?: string; hostKey?: str
     answeredCount,
     players: phase === "lobby" ? ranked : showResults ? ranked.slice(0, 10) : [],
     distribution,
-    answer: showResults && q ? q.answer : null,
+    answer: showResults && q ? arrange(q, s.pin).answer : null,
     you: me
       ? {
           id: me.id,

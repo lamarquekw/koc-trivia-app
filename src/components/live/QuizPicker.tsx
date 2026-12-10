@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { quizzes } from "@/lib/quizzes";
+import { quizLength, quizzes } from "@/lib/quizzes";
 import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/store";
 
@@ -25,7 +25,7 @@ export function QuizPicker() {
               <h3 className="font-bold leading-6 text-koc">{quiz.name[lang]}</h3>
               <p className="mt-2 text-sm leading-6 text-muted">{quiz.blurb[lang]}</p>
               <p className="mt-2 text-xs text-muted">
-                {quiz.questionIds.length} {t("questionsCount", lang)}
+                {quizLength(quiz)} {t("questionsCount", lang)}
               </p>
             </div>
             <Link href={`/host/${quiz.id}`} className="bg-koc px-4 py-2.5 text-center text-white hover:bg-koc-dark">

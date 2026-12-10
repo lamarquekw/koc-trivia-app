@@ -2,8 +2,9 @@ import { createGame, GameError } from "@/lib/server/game";
 
 export async function POST(request: Request) {
   try {
-    const { quizId } = (await request.json()) as { quizId?: string };
-    const game = await createGame(String(quizId ?? ""));
+    const { quizId, seen } = (await request.json()) as { quizId?: string; seen?: unknown };
+    // `seen`: questions this host has already played, so new games avoid repeats.
+    const game = await createGame(String(quizId ?? ""), Array.isArray(seen) ? (seen as string[]) : []);
     return Response.json(game, { status: 201 });
   } catch (e) {
     return errorResponse(e);

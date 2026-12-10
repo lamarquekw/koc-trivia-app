@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { categories, getCategory, questions, type CategoryId } from "@/lib/questions";
 import { difficultyLabel, t, typeLabel } from "@/lib/i18n";
-import { useLang, useResults } from "@/lib/store";
+import { startSession, useLang, useResults } from "@/lib/store";
+import { MIN_QUESTIONS } from "@/lib/quizzes";
 import { ScoreTracker } from "./ScoreTracker";
 
 const difficultyStyle = {
@@ -16,6 +18,8 @@ const difficultyStyle = {
 export function QuestionList({ before }: { before?: React.ReactNode }) {
   const lang = useLang();
   const results = useResults();
+  const router = useRouter();
+  const left = questions.filter((q) => !results[q.id]).length;
   const [query, setQuery] = useState("");
   const [cat, setCat] = useState<CategoryId | "all">("all");
 
@@ -69,7 +73,24 @@ export function QuestionList({ before }: { before?: React.ReactNode }) {
       {before}
 
       <div id="questions" className="mx-auto max-w-6xl scroll-mt-4 px-4 pt-12">
-        <h2 className="font-display text-3xl font-semibold text-koc-bright">{t("practice", lang)}</h2>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h2 className="font-display text-3xl font-semibold text-koc-bright">{t("practice", lang)}</h2>
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="text-sm text-muted tabular-nums">
+              {left} {t("remaining", lang)}
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                const s = startSession(questions.map((q) => q.id), MIN_QUESTIONS);
+                router.push(`/questions/${s.ids[0]}`);
+              }}
+              className="bg-koc px-5 py-2.5 font-bold text-white hover:bg-koc-dark"
+            >
+              {t("startSession", lang)}
+            </button>
+          </div>
+        </div>
 
         <div className="mt-5">
           <label className="sr-only" htmlFor="search">

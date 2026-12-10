@@ -81,6 +81,21 @@ const ui = {
   hostOnly: { en: "This host screen belongs to another browser.", ar: "شاشة المضيف هذه تخص متصفحاً آخر." },
   connection: { en: "Reconnecting…", ar: "جارٍ إعادة الاتصال…" },
   getReady: { en: "Get ready!", ar: "استعد!" },
+  drawInfo: {
+    en: "{n} questions are drawn at random from {pool}. Questions you have already hosted on this device come last, and the answer order is shuffled every game.",
+    ar: "يتم اختيار {n} أسئلة عشوائياً من بين {pool} سؤالاً. الأسئلة التي سبق أن استضفتها من هذا الجهاز تأتي في الأخير، ويتغير ترتيب الإجابات في كل لعبة.",
+  },
+  // ---- practice sessions ----
+  startSession: { en: "Start a 10-question session", ar: "ابدأ جولة من 10 أسئلة" },
+  sessionLabel: { en: "Session", ar: "الجولة" },
+  sessionDone: { en: "Session complete!", ar: "اكتملت الجولة!" },
+  sessionScore: { en: "You got {c} of {n} right.", ar: "أجبت إجابة صحيحة عن {c} من {n}." },
+  newSession: { en: "New session", ar: "جولة جديدة" },
+  allSeen: {
+    en: "You have answered every question. Reset your score to start fresh.",
+    ar: "لقد أجبت عن جميع الأسئلة. أعد تعيين نتيجتك للبدء من جديد.",
+  },
+  remaining: { en: "new questions left", ar: "سؤالاً جديداً متبقياً" },
 } satisfies Record<string, Record<Lang, string>>;
 
 export type UiKey = keyof typeof ui;
