@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { quizLength, quizzes } from "@/lib/quizzes";
+import { getQuiz, QUESTION_SECONDS, quizLength, standardQuizzes as quizzes } from "@/lib/quizzes";
+import { categories } from "@/lib/questions";
 import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/store";
 
@@ -18,6 +19,9 @@ export function QuizPicker() {
           {t("joinGame", lang)}
         </Link>
       </div>
+
+      <GrandChallenge />
+
       <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
         {quizzes.map((quiz) => (
           <li key={quiz.id} className="flex flex-col bg-koc-mist">
@@ -35,5 +39,39 @@ export function QuizPicker() {
         ))}
       </ul>
     </section>
+  );
+}
+
+/** Every question in one balanced game, for a challenge between all teams. */
+function GrandChallenge() {
+  const lang = useLang();
+  const quiz = getQuiz("all")!;
+  const total = quizLength(quiz);
+  // ~20 s to answer + ~15 s on the answer screen per question.
+  const minutes = Math.round((total * (QUESTION_SECONDS + 15)) / 60);
+  return (
+    <div className="mt-6 grid gap-6 bg-koc-dark p-6 text-white md:grid-cols-[1fr_auto] md:items-center" data-testid="grand">
+      <div>
+        <p className="text-xs font-bold uppercase tracking-widest text-white/70">{t("grandTag", lang)}</p>
+        <h3 className="mt-1 font-display text-3xl">{quiz.name[lang]}</h3>
+        <p className="mt-2 max-w-2xl leading-7 text-white/90">{quiz.blurb[lang]}</p>
+        <ul className="mt-4 flex flex-wrap gap-2 text-sm">
+          {categories.map((c) => (
+            <li key={c.id} className="bg-white/15 px-3 py-1">
+              {c.name[lang]} · <b className="tabular-nums">{quiz.perGroup}</b>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 text-sm text-white/80">
+          {t("grandInfo", lang).replace("{n}", String(total)).replace("{m}", String(minutes))}
+        </p>
+      </div>
+      <Link
+        href="/host/all"
+        className="bg-white px-6 py-3 text-center text-lg font-bold text-koc hover:bg-koc-mist"
+      >
+        {t("hostGame", lang)}
+      </Link>
+    </div>
   );
 }

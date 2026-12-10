@@ -85,6 +85,11 @@ const ui = {
     en: "{n} questions are drawn at random from {pool}. Questions you have already hosted on this device come last, and the answer order is shuffled every game.",
     ar: "يتم اختيار {n} أسئلة عشوائياً من بين {pool} سؤالاً. الأسئلة التي سبق أن استضفتها من هذا الجهاز تأتي في الأخير، ويتغير ترتيب الإجابات في كل لعبة.",
   },
+  grandTag: { en: "All teams · All questions", ar: "كل الفرق · كل الأسئلة" },
+  grandInfo: {
+    en: "{n} questions in one session, about {m} minutes. Each team joins with its team name as the nickname, and the leaderboard decides the winner.",
+    ar: "{n} سؤالاً في جولة واحدة، حوالي {m} دقيقة. ينضم كل فريق باسم الفريق كاسم مستعار، والترتيب النهائي يحدد الفائز.",
+  },
   // ---- practice sessions ----
   startSession: { en: "Start a 10-question session", ar: "ابدأ جولة من 10 أسئلة" },
   sessionLabel: { en: "Session", ar: "الجولة" },
