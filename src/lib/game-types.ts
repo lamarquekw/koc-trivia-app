@@ -36,4 +36,6 @@ export type GameView = {
     last: { choice: number; correct: boolean; points: number; bonus: number; ms: number | null } | null;
   } | null;
   isHost: boolean;
+  /** The host ended the game (or left) before all questions were asked. */
+  endedEarly: boolean;
 };

@@ -6,10 +6,13 @@ import { categories } from "@/lib/questions";
 import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/store";
 
+import { HostingGames } from "./HostingGames";
+
 export function QuizPicker() {
   const lang = useLang();
   return (
     <section id="live" className="mx-auto max-w-6xl scroll-mt-4 px-4 pt-10">
+      <HostingGames />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h2 className="font-display text-3xl font-semibold text-koc-bright">{t("liveTitle", lang)}</h2>

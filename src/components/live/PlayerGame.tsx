@@ -152,6 +152,7 @@ export function PlayerGame({ pin }: { pin: string }) {
       {game.phase === "finished" && (
         <Center>
           <p className="font-display text-3xl text-koc">{t("gameOver", lang)}</p>
+          {game.endedEarly && <p className="mt-2 text-muted">{t("endedEarly", lang)}</p>}
           <p className="mt-6 text-7xl font-bold text-koc-dark tabular-nums">#{you.rank}</p>
           <p className="mt-2 text-lg">
             {t("total", lang)}: <b className="tabular-nums">{you.score}</b> {t("points", lang)}

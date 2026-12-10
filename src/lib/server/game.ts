@@ -17,6 +17,9 @@ import { hashToObject, kv } from "./kv";
 const TTL = 6 * 60 * 60; // seconds
 const GRACE_MS = 1500; // network allowance after the timer ends
 const MAX_PLAYERS = 200;
+// The host screen refreshes a heartbeat key on every poll. If the host is gone
+// this long (closed the tab, lost connection), the game ends for everyone.
+const HOST_GONE_SEC = 5 * 60;
 
 type State = {
   pin: string;
@@ -28,6 +31,8 @@ type State = {
   qIndex: number;
   questionStartedAt: number;
   timeLimitMs: number;
+  /** Ended by the host's End button or because the host left, not by finishing all questions. */
+  endedEarly?: boolean;
 };
 
 type Player = { id: string; name: string };
@@ -94,7 +99,10 @@ export async function createGame(quizId: string, seen: string[] = []) {
       timeLimitMs: QUESTION_SECONDS * 1000,
     };
     const [ok] = await kv.run([["SET", key(pin), JSON.stringify(state), "NX", "EX", TTL]]);
-    if (ok) return { pin, hostKey, questionIds };
+    if (ok) {
+      await kv.run([["SET", key(pin, "h"), "1", "EX", HOST_GONE_SEC]]);
+      return { pin, hostKey, questionIds };
+    }
   }
   throw new GameError("Could not allocate a PIN, try again", 503);
 }
@@ -149,6 +157,16 @@ export async function submitAnswer(pin: string, playerId: string, choice: number
   return { ok: true };
 }
 
+/** Host control: end the game now for everyone; players see the final results. */
+export async function endGame(pin: string, hostKey: string) {
+  const s = await load(pin);
+  if (s.hostKey !== hostKey) throw new GameError("Only the host can do that", 403);
+  if (s.phase === "finished") return;
+  s.phase = "finished";
+  s.endedEarly = true;
+  await save(s);
+}
+
 /** Host control: start, reveal early, next question, finish. */
 // `from` and `qIndex` are what the host screen showed when the button was pressed,
 // so a double click cannot skip a question, and a question that already closed
@@ -177,11 +195,20 @@ export async function advance(pin: string, hostKey: string, from: Phase, qIndex:
 export async function view(pin: string, opts: { playerId?: string; hostKey?: string }): Promise<GameView> {
   const s = await load(pin);
   const now = Date.now();
+  const isHost = Boolean(opts.hostKey && opts.hostKey === s.hostKey);
   const answerKeys = Array.from({ length: Math.max(0, s.qIndex + 1) }, (_, i) => key(pin, "a", i));
-  const [rawPlayers, ...rawAnswers] = await kv.run([
+  const [hostAlive, rawPlayers, ...rawAnswers] = await kv.run([
+    // The host's own poll keeps the heartbeat alive; everyone else just reads it.
+    isHost ? ["SET", key(pin, "h"), "1", "EX", HOST_GONE_SEC] : ["GET", key(pin, "h")],
     ["HGETALL", key(pin, "p")],
     ...answerKeys.map((k) => ["HGETALL", k]),
   ]);
+  // Host gone for HOST_GONE_SEC: end the game so players aren't left waiting.
+  if (!hostAlive && s.phase !== "finished") {
+    s.phase = "finished";
+    s.endedEarly = true;
+    await save(s);
+  }
 
   const players = Object.values(hashToObject(rawPlayers)).map((v) => JSON.parse(v) as Player);
   const answersByQ = rawAnswers.map((r) => {
@@ -266,6 +293,7 @@ export async function view(pin: string, opts: { playerId?: string; hostKey?: str
               : null,
         }
       : null,
-    isHost: Boolean(opts.hostKey && opts.hostKey === s.hostKey),
+    isHost,
+    endedEarly: Boolean(s.endedEarly),
   };
 }

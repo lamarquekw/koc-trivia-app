@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { advance, GameError, joinGame, submitAnswer, view } from "@/lib/server/game";
+import { advance, endGame, GameError, joinGame, submitAnswer, view } from "@/lib/server/game";
 import type { Phase } from "@/lib/game-types";
 
 // Identity travels in headers, never in the URL.
@@ -20,7 +20,8 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/api/games/[pin]"
 type Body =
   | { action: "join"; name: string }
   | { action: "answer"; choice: number }
-  | { action: "advance"; from: Phase; qIndex: number };
+  | { action: "advance"; from: Phase; qIndex: number }
+  | { action: "end" };
 
 export async function POST(req: NextRequest, ctx: RouteContext<"/api/games/[pin]">) {
   try {
@@ -36,6 +37,10 @@ export async function POST(req: NextRequest, ctx: RouteContext<"/api/games/[pin]
       case "advance":
         if (!hostKey) throw new GameError("Only the host can do that", 403);
         await advance(pin, hostKey, body.from, Number(body.qIndex));
+        return Response.json(await view(pin, { hostKey }));
+      case "end":
+        if (!hostKey) throw new GameError("Only the host can do that", 403);
+        await endGame(pin, hostKey);
         return Response.json(await view(pin, { hostKey }));
       default:
         throw new GameError("Unknown action");

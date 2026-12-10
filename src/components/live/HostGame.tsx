@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { GameView } from "@/lib/game-types";
 import { getQuestion } from "@/lib/questions";
 import { arrange } from "@/lib/shuffle";
@@ -19,6 +19,15 @@ export function HostGame({ pin }: { pin: string }) {
   const { game, error, apply, offset } = useGame(pin, hostKey ? { hostKey } : null);
   const seconds = useCountdown(game, offset);
   const [busy, setBusy] = useState(false);
+  const running = Boolean(game && game.isHost && game.phase !== "finished");
+
+  // Warn before closing or leaving the tab while players are still in the game.
+  useEffect(() => {
+    if (!running) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [running]);
 
   if (hostKey === undefined) return null;
   if (hostKey === null || (game && !game.isHost)) {
@@ -36,6 +45,16 @@ export function HostGame({ pin }: { pin: string }) {
     setBusy(true);
     try {
       apply(await api<GameView>(pin, { hostKey }, { action: "advance", from: game.phase, qIndex: game.qIndex }));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const end = async () => {
+    if (!confirm(t("confirmEnd", lang))) return;
+    setBusy(true);
+    try {
+      apply(await api<GameView>(pin, { hostKey }, { action: "end" }));
     } finally {
       setBusy(false);
     }
@@ -76,6 +95,16 @@ export function HostGame({ pin }: { pin: string }) {
           {t("gamePin", lang)}: <b className="text-xl tracking-widest text-koc-dark tabular-nums">{pin}</b>
         </p>
         {error && <p className="text-sm text-bad">{t("connection", lang)}</p>}
+        {game.phase !== "finished" && (
+          <button
+            type="button"
+            onClick={end}
+            disabled={busy}
+            className="border border-bad px-4 py-2 text-sm font-bold text-bad hover:bg-bad hover:text-white disabled:opacity-40"
+          >
+            {t("endGame", lang)}
+          </button>
+        )}
       </div>
 
       {game.phase === "lobby" && (
@@ -199,6 +228,7 @@ export function HostGame({ pin }: { pin: string }) {
 
       {game.phase === "finished" && (
         <section className="mt-8">
+          {game.endedEarly && <p className="mb-4 bg-koc-mist p-3 text-center text-muted">{t("endedEarly", lang)}</p>}
           <h1 className="text-center font-display text-4xl text-koc">{t("podium", lang)}</h1>
           <div className="mt-8">
             <Podium players={game.players} lang={lang} />
