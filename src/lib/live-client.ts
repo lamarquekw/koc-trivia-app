@@ -89,10 +89,25 @@ export function useStored(key: string): string | null | undefined {
 export const hostKeyFor = (pin: string) => `koc-live:host:${pin}`;
 export const playerKeyFor = (pin: string) => `koc-live:player:${pin}`;
 
+// Public address players should use. Vercel deployment links (the "Visit" button,
+// preview URLs) are behind Vercel's login, so a QR code made on one of them sent
+// players to a Vercel sign-in page. Order: NEXT_PUBLIC_SITE_URL if set, then the
+// production domain Vercel exposes at build time, then the known production site.
+const PUBLIC_SITE =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL}`
+    : "https://koc-trivia-app.vercel.app");
+
+function joinOrigin() {
+  const here = window.location.origin;
+  // Local testing keeps its own address; any Vercel address uses the public site.
+  if (/^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(here)) return here;
+  if (here.endsWith(".vercel.app")) return PUBLIC_SITE.replace(/\/$/, "");
+  return here; // a custom domain is already public
+}
+
+/** Origin for the join link and QR code: always an address players can open without a login. */
 export function useOrigin() {
-  return useSyncExternalStore(
-    noop,
-    () => window.location.origin,
-    () => "",
-  );
+  return useSyncExternalStore(noop, joinOrigin, () => "");
 }
